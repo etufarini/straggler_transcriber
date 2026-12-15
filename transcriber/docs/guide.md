@@ -1,7 +1,7 @@
 # Straggler Transcriber user and developer guide
 
 Straggler Transcriber converts one local MP3 or MP4 recording into TXT using
-faster-whisper. The application owns its internal Python process; no separate
+Cohere Transcribe 2 and faster-whisper. The application owns its internal Python process; no separate
 service or local HTTP port is required.
 
 ## Getting started
@@ -25,20 +25,27 @@ reliability preset:
 
 | Preset | Model | Decoding mode |
 | --- | --- | --- |
-| High | `large-v3` | accurate |
+| High (Linux and Apple silicon) | `cohere-transcribe-2.0` | verbatim |
+| High (Intel Mac) | `large-v3` | accurate |
 | Medium (default) | `small` | balanced |
 | Low | `base` | fast |
 
-These mappings and the original beam/best-of/patience/temperature settings are
-preserved. Faster-whisper decodes at 16 kHz, sanitizes/clips samples, enables VAD
-and returns segment text separated by newlines. Media decoding uses PyAV's bundled
-FFmpeg libraries; no external ffmpeg command is invoked.
+Cohere uses the CPU and retains spoken repetitions and fillers. Its pinned model
+requires a separate download of about 4 GiB, even if Whisper Large V3 is already
+installed. Existing models remain intact. A two-minute Linux CPU test peaked at
+about 13 GiB of RAM. Use Medium or Low if memory is limited. Intel Macs keep
+Whisper for High because the pinned PyTorch release lacks an Intel macOS wheel.
+
+Both engines decode to mono at 16 kHz using the FFmpeg libraries bundled with
+PyAV. Cohere splits the decoded waveform near quiet points and processes one
+chunk of up to 35 seconds at a time. The full waveform stays in memory. Whisper
+keeps its existing voice detection and decoding settings.
 
 **Download model** is an explicit network action. Until the required local files
 resolve, the model remains missing/incomplete and **Start transcription** stays
 disabled. **Check model** refreshes availability if files were changed outside the
 application. A download indicator is indeterminate; transcription percentages track
-segment timestamps, not elapsed time or a predicted finish time. Loading/decoding
+processed audio duration for Cohere and segment timestamps for Whisper. Loading/decoding
 are shown separately and can take time before the first percentage.
 
 **Stop** terminates/reaps the internal worker and releases controls after completion.
@@ -86,6 +93,11 @@ The original CLI remains available, sharing the engine. From the repository root
 transcriber/engine/.venv/bin/python transcriber/engine/transcription_cli.py --input recording.mp3 --model small --mode balanced --lang it --local-files-only
 ```
 
+For Cohere, use `--model cohere-transcribe-2.0 --lang it` (or `en`). It uses
+verbatim decoding regardless of the Whisper `--mode` option and rejects
+`--prompt`. To reproduce the previous High preset, use `--model large-v3
+--mode accurate`. On Intel Macs use the Whisper options.
+
 For the desktop cache, add `--model-cache-dir /absolute/path/to/the/cache`.
 Omitting `--input` still requires exactly one supported file in the current
 directory. `--output`, `--prompt`, `--model`, `--mode`, `--lang`, `--stdout` and
@@ -115,7 +127,7 @@ input/transcription/storage failure, and 2 for empty output.
   downloads and needs no login. Restart after updating the source, or rebuild an
   older packaged application to include the corrected engine. Personal credentials
   remain available to CLI downloads of private models.
-- **CUDA initialization failure:** CPU works without a GPU. CUDA execution needs
+- **Whisper CUDA initialization failure:** CPU works without a GPU. CUDA execution needs
   the libraries required by the pinned CTranslate2 build; hardware and driver
   integration are separate from normal UI tests. If CUDA model initialization
   fails, the engine reports the reason and tries CPU initialization once.
@@ -135,7 +147,7 @@ access package registries, but never downloads models.
 ```text
 React features → typed desktop service → Tauri commands → Rust validation/storage
                                                        → owned Python worker
-                                                       → faster-whisper/CTranslate2
+                                                       → Cohere/Transformers or faster-whisper/CTranslate2
 ```
 
 `src/services/desktop.ts` owns all native IPC, dialogs and lifecycle subscriptions.
@@ -150,6 +162,20 @@ limits and fixture contracts. Use `bash transcriber/tests/run.sh` for complete
 checks, with optional `frontend`, `runtime`, `browser`, `native` or `packaging`.
 The normal suite does not load models or use GPU/network inference. Real audio
 quality and native OS dialogs still need separate integration/manual validation.
+
+For an optional local Italian comparison, run the following from the repository
+root with pre-downloaded models, short mono 16 kHz PCM16 WAV files and independent
+UTF-8 references with matching names. Substitute `Medium`, `Low` or `large-v3`
+for `High` to compare the same clips. Only compare timings with the same clip
+lengths and loading conditions.
+
+```bash
+transcriber/engine/.venv/bin/python transcriber/tests/benchmark_asr.py High /path/to/cache clips/*.wav --references refs
+```
+
+The diagnostic writes JSON lines to stdout and aggregate word error rate to
+stderr. It ignores case and punctuation, splits words at apostrophes and keeps
+accents and digits. Omit `--references` to inspect outputs without scoring.
 
 After final native validation, close the application and run:
 

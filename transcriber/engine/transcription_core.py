@@ -2,7 +2,7 @@
 """
 transcription_core.py
 
-Shared transcription and model-cache helpers for the faster-whisper CLI and GUI.
+Shared transcription and model-cache helpers for the CLI and desktop.
 This module keeps the core transcription path in one place so the entry points
 stay small, explicit, and easy to reason about.
 """
@@ -13,6 +13,8 @@ import json
 import sys
 from pathlib import Path
 from typing import Callable, Optional, Sequence
+
+import cohere_engine
 
 
 AUDIO_SAMPLE_RATE = 16000
@@ -55,6 +57,9 @@ def find_single_audio_file(cwd: Path) -> Path:
 
 # Resolve a complete local snapshot without permitting a network request.
 def local_model_path(model_name: str, cache_dir: Path) -> Path | None:
+    if model_name == cohere_engine.MODEL:
+        return cohere_engine.snapshot_path(cache_dir)
+
     from faster_whisper.utils import download_model
     from huggingface_hub.errors import LocalEntryNotFoundError
 
@@ -90,6 +95,10 @@ def download_missing_models(model_names: Sequence[str], cache_dir: Path) -> None
     for model_name in model_names:
         if model_exists_in_cache(model_name, cache_dir):
             continue
+        if model_name == cohere_engine.MODEL:
+            if cohere_engine.snapshot_path(cache_dir, download=True) is None:
+                raise RuntimeError("The downloaded Cohere model is incomplete.")
+            continue
         download_model(
             model_name, cache_dir=str(cache_dir), local_files_only=False, use_auth_token=False,
         )
@@ -123,8 +132,8 @@ def decode_audio_for_transcription(audio_path: Path):
     return np.clip(audio, -1.0, 1.0)
 
 
-# Transcribe a local media file with faster-whisper and optional cancellation/progress hooks.
-def transcribe_with_faster_whisper(
+# Dispatch before loading inference libraries so Medium and Low stay lightweight.
+def transcribe(
     audio_path: Path,
     language: Optional[str],
     prompt: Optional[str],
@@ -135,6 +144,17 @@ def transcribe_with_faster_whisper(
     cancel_check: Optional[Callable[[], bool]] = None,
     progress_callback: Optional[Callable[[int], None]] = None,
 ) -> str:
+    if model_name == cohere_engine.MODEL:
+        if prompt:
+            raise ValueError("Cohere Transcribe 2 does not support --prompt.")
+        snapshot = local_model_path(model_name, model_cache_dir)
+        if snapshot is None and not local_files_only:
+            snapshot = cohere_engine.snapshot_path(model_cache_dir, download=True)
+        if snapshot is None:
+            raise FileNotFoundError("Cohere Transcribe 2 is missing or incomplete. Download it first.")
+        audio = decode_audio_for_transcription(audio_path)
+        return cohere_engine.transcribe(audio, snapshot, language, cancel_check, progress_callback)
+
     from faster_whisper import WhisperModel  # type: ignore
 
     device, compute_type = transcription_device()

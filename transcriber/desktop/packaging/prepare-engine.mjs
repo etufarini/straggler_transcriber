@@ -32,7 +32,16 @@ export function verifyEngine(directory = preparedEngine) {
       action: 'inspect',
       cacheDir: path.join(temporary, 'models'),
     };
-    const result = spawnSync(path.join(directory, 'transcriber-engine'), [], {
+    const program = path.join(directory, 'transcriber-engine');
+    const runtime = spawnSync(program, ['--check-runtime'], {
+      cwd: temporary,
+      encoding: 'utf8',
+      timeout: 60000,
+      env: { PATH: '/usr/bin:/bin', HOME: temporary, HF_HUB_OFFLINE: '1' },
+    });
+    if (runtime.error) throw runtime.error;
+    if (runtime.status !== 0) throw new Error(`Frozen runtime failed: ${runtime.stderr}`);
+    const result = spawnSync(program, [], {
       cwd: temporary,
       input: JSON.stringify(request) + '\n',
       encoding: 'utf8',
@@ -93,6 +102,10 @@ export function prepareEngine() {
     path.join(generated, 'engine-build/work'),
     '--specpath',
     path.join(generated, 'engine-build'),
+    // Transformers loads the kernels dependency manifest from disk at import time.
+    ...(process.platform === 'darwin' && process.arch === 'x64'
+      ? []
+      : ['--collect-data', 'kernels']),
     '--collect-all',
     'faster_whisper',
     '--collect-all',

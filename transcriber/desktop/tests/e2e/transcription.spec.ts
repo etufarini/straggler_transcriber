@@ -24,6 +24,8 @@ test('missing model requires explicit download before transcription and export',
   page,
 }) => {
   await page.goto('/?scenario=missing');
+  await page.getByLabel('Reliability').selectOption('High');
+  await expect(page.getByText('MODEL · cohere-transcribe-2.0')).toBeVisible();
   await expect(page.getByText('Missing or incomplete', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Choose MP3/MP4 file' }).click();
   await expect(page.getByRole('button', { name: 'Start transcription' })).toBeDisabled();

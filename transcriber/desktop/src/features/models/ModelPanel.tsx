@@ -25,7 +25,7 @@ export default function ModelPanel({
   return (
     <section className="model-panel" aria-label="Model availability">
       <div>
-        <span className="eyebrow">MODEL · {presets[preset].model}</span>
+        <span className="eyebrow">MODEL · {(config?.presets ?? presets)[preset].model}</span>
         <p className={available ? 'available' : ''}>
           {config
             ? available

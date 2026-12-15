@@ -4,7 +4,8 @@
 
 # Straggler Transcriber
 
-Transcribe local MP3 and MP4 recordings on Linux and macOS with faster-whisper.
+Transcribe local MP3 and MP4 recordings on Linux and macOS with Cohere Transcribe 2
+and faster-whisper.
 Choose a file, a reliability preset and a language, then save the transcription
 as text. Audio and transcripts stay on your computer; models are downloaded only
 when you ask.
@@ -63,9 +64,10 @@ The next native startup recompiles the removed files.
 5. Select **Save TXT** to save the result. Changing files or closing with an
    unsaved result asks before discarding it.
 
-Presets retain the original mappings: High uses `large-v3`/accurate, Medium uses
-`small`/balanced, and Low uses `base`/fast. Italian and English are available.
-The original macOS model cache is reused when present.
+Choose **High** for Cohere Transcribe 2 on Linux and Apple silicon. The model
+download is about 4 GiB. Allow extra memory for inference (about 13 GiB peak
+in a Linux CPU test). Intel Macs retain Whisper Large V3 for High. Medium and
+Low use Whisper Small and Base. The existing macOS cache is reused in place.
 
 See the [user and developer guide](transcriber/docs/guide.md) for the CLI,
 storage, development, tests, packaging and troubleshooting. This project is

@@ -14,13 +14,16 @@ import os
 from pathlib import Path
 import sys
 
+from cohere_engine import INTEL_MAC
 from transcription_core import (
     download_missing_models,
     model_exists_in_cache,
-    transcribe_with_faster_whisper,
+    transcribe,
 )
 
 PRESETS = json.loads(Path(__file__).with_name("presets.json").read_text(encoding="utf-8"))
+if INTEL_MAC:
+    PRESETS["High"] = PRESETS["High"]["intelMac"]
 
 
 # Flush one complete protocol message before any potentially blocking inference.
@@ -70,7 +73,7 @@ def execute(request: dict, output) -> dict:
     if not model_exists_in_cache(preset["model"], cache):
         raise FileNotFoundError("The selected model is missing or incomplete. Download it first.")
     emit(output, request_id, "progress", phase="loading", percent=None)
-    text = transcribe_with_faster_whisper(
+    text = transcribe(
         audio_path=Path(request["input"]), language=request["language"], prompt=None,
         model_name=preset["model"], mode=preset["mode"], model_cache_dir=cache,
         local_files_only=True,
@@ -104,4 +107,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if sys.argv[1:] == ["--check-runtime"]:
+        import cohere_engine
+        if not INTEL_MAC:
+            cohere_engine.runtime()
+    else:
+        raise SystemExit(main())

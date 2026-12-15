@@ -124,6 +124,12 @@ Commit npm/Cargo lockfiles and the hash-verified universal Python lock. Regenera
 the latter deliberately with `uv pip compile engine/pyproject.toml --extra packaging
 --universal --python-version 3.12 --generate-hashes --output-file engine/requirements.lock`
 from `transcriber/`; uv is a maintainer tool, not an installation prerequisite.
+Linux installs the hash-pinned CPU build of PyTorch from the PyTorch wheel
+index. Apple silicon uses the standard PyPI wheel. Intel macOS omits PyTorch
+and Transformers and retains Whisper for High. The package check imports the
+Cohere runtime on supported platforms without loading weights. When upgrading
+Transformers, check the feature extractor's quiet-point splitter with the
+chunk progress test and a separate real long-audio run.
 Intel macOS pins ONNX Runtime 1.23.2 because newer releases lack Intel wheels.
 The application minimum is macOS 14 because of the pinned ARM64 media wheels.
 Keep PyAV below 19 while using faster-whisper 1.2.1: its decoder still passes

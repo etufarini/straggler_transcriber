@@ -130,9 +130,11 @@ impl Runtime {
             },
             |_| {},
         )?;
-        Ok(
-            json!({ "models": result["models"], "presets": serde_json::from_str::<Value>(PRESETS).map_err(|e| e.to_string())?, "cacheDir": self.cache }),
-        )
+        let mut presets = serde_json::from_str::<Value>(PRESETS).map_err(|e| e.to_string())?;
+        if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
+            presets["High"] = presets["High"]["intelMac"].clone();
+        }
+        Ok(json!({ "models": result["models"], "presets": presets, "cacheDir": self.cache }))
     }
 
     // Request cancellation without relinquishing ownership or admitting another job.

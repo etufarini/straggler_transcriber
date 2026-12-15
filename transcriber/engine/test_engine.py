@@ -137,7 +137,7 @@ class EngineTests(unittest.TestCase):
         model = Mock()
         model.transcribe.return_value = (iter([]), None)
         with patch.object(core, "transcription_device", return_value=("cuda", "float16")), patch("faster_whisper.WhisperModel", side_effect=[RuntimeError("missing CUDA library"), model]) as factory, patch.object(core, "decode_audio_for_transcription", return_value=np.zeros(10)):
-            self.assertEqual(core.transcribe_with_faster_whisper(Path("unused.mp3"), "it", None, "base", "fast", Path("unused"), True), "")
+            self.assertEqual(core.transcribe(Path("unused.mp3"), "it", None, "base", "fast", Path("unused"), True), "")
             self.assertEqual(factory.call_args.kwargs["device"], "cpu")
 
     # Preserve CLI flags/default selection while surfacing atomic export failures.

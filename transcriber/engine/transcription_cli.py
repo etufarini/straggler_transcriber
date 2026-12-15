@@ -2,7 +2,7 @@
 """
 transcription_cli.py
 
-Command-line entry point for local audio/video transcription with faster-whisper.
+Command-line entry point for local audio/video transcription with Cohere Transcribe 2 or faster-whisper.
 This file keeps argument parsing and output handling separate from the shared
 transcription engine in `transcription_core.py`.
 """
@@ -15,13 +15,14 @@ import sys
 import tempfile
 from pathlib import Path
 
-from transcription_core import find_single_audio_file, transcribe_with_faster_whisper
+from cohere_engine import MODEL as COHERE_MODEL
+from transcription_core import find_single_audio_file, transcribe
 
 
 # Build the CLI parser while keeping the accepted flags explicit and local.
 def build_argument_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Transcribe a local MP3 or MP4 file with faster-whisper."
+        description="Transcribe a local MP3 or MP4 file with Cohere Transcribe 2 or faster-whisper."
     )
     parser.add_argument(
         "--input",
@@ -48,7 +49,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model",
         default="small",
-        help="Whisper model name (default: small).",
+        help=f"{COHERE_MODEL} or a Whisper model name (default: small).",
     )
     parser.add_argument(
         "--mode",
@@ -113,17 +114,16 @@ def main() -> int:
 
     output_path = args.output or audio_path.with_suffix(".txt")
 
-    print(
-        f"Local transcription via faster-whisper (model={args.model}, mode={args.mode})..."
-    )
+    mode = "verbatim" if args.model == COHERE_MODEL else args.mode
+    print(f"Local transcription (model={args.model}, mode={mode})...")
     try:
         args.model_cache_dir.mkdir(parents=True, exist_ok=True)
-        text = transcribe_with_faster_whisper(
+        text = transcribe(
             audio_path=audio_path,
             language=args.lang,
             prompt=args.prompt,
             model_name=args.model,
-            mode=args.mode,
+            mode=mode,
             model_cache_dir=args.model_cache_dir,
             local_files_only=args.local_files_only,
         )

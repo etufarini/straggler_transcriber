@@ -346,7 +346,7 @@ export default function App() {
             : 'Your transcription is ready. Save TXT to keep a copy.'}
         </p>
       )}
-      <footer>Powered by faster-whisper · Model downloads require an internet connection.</footer>
+      <footer>Local transcription · Model downloads require an internet connection.</footer>
       {decision && (
         <Confirmation
           title={decision.title}

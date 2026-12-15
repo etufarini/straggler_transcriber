@@ -15,9 +15,13 @@ describe('media boundaries', () => {
     expect(outputName('/folder.name/recording.MP3')).toBe('/folder.name/recording.txt');
     expect(outputName('C:\\folder.name\\recording.mp4')).toBe('C:\\folder.name\\recording.txt');
   });
-  it('retains the existing preset mappings shared with the Python worker', () => {
+  it('checks the preset mappings shared with the Python worker', () => {
     expect(presets).toEqual({
-      High: { model: 'large-v3', mode: 'accurate' },
+      High: {
+        model: 'cohere-transcribe-2.0',
+        mode: 'verbatim',
+        intelMac: { model: 'large-v3', mode: 'accurate' },
+      },
       Medium: { model: 'small', mode: 'balanced' },
       Low: { model: 'base', mode: 'fast' },
     });

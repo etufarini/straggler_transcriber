@@ -51,6 +51,9 @@ if (!existsSync(receipt) || readFileSync(receipt, 'utf8') !== digest) {
     'install',
     '--only-binary=:all:',
     '--require-hashes',
+    ...(process.platform === 'linux'
+      ? ['--extra-index-url', 'https://download.pytorch.org/whl/cpu']
+      : []),
     '-r',
     requirements,
   ]);
