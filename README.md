@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="transcriber/desktop/src-tauri/icons/icon.png" alt="Faster Whisper Transcriber logo" width="96" height="96">
+  <img src="transcriber/desktop/src-tauri/icons/icon.png" alt="Straggler Transcriber logo" width="96" height="96">
 </p>
 
-# Faster Whisper Transcriber
+# Straggler Transcriber
 
 Transcribe local MP3 and MP4 recordings on Linux and macOS with faster-whisper.
 Choose a file, a reliability preset and a language, then save the transcription
 as text. Audio and transcripts stay on your computer; models are downloaded only
 when you ask.
 
-Faster Whisper Transcriber is written for humans to read, maintain, and improve.
+Straggler Transcriber is written for humans to read, maintain, and improve.
 
-[<img src="transcriber/docs/screenshots/desktop.png" alt="Native Faster Whisper Transcriber window with an empty local model cache" width="960">](transcriber/docs/screenshots/desktop.png)
+[<img src="transcriber/docs/screenshots/desktop.png" alt="Native Straggler Transcriber window with an empty local model cache" width="960">](transcriber/docs/screenshots/desktop.png)
 
 ## Availability and requirements
 

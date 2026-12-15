@@ -218,7 +218,7 @@ fn check_package(context: &tauri::Context<tauri::Wry>) -> Result<()> {
     }
     runtime.shutdown()?;
     println!(
-        "Faster Whisper Transcriber {}: embedded frontend and installed engine verified",
+        "Straggler Transcriber {}: embedded frontend and installed engine verified",
         env!("CARGO_PKG_VERSION")
     );
     Ok(())
@@ -257,7 +257,7 @@ fn main() {
             open_model_folder
         ])
         .build(context)
-        .expect("Could not start Faster Whisper Transcriber");
+        .expect("Could not start Straggler Transcriber");
     app.run(|handle, event| {
         if let tauri::RunEvent::ExitRequested { ref api, .. } = event {
             if let Ok(runtime) = &handle.state::<Application>().0 {

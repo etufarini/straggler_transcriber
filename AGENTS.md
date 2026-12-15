@@ -1,8 +1,8 @@
-# Faster Whisper Transcriber development instructions
+# Straggler Transcriber development instructions
 
 ## Purpose and boundaries
 
-Faster Whisper Transcriber is a local MP3/MP4 transcription application using
+Straggler Transcriber is a local MP3/MP4 transcription application using
 faster-whisper. Target Linux and macOS with Tauri 2, React and TypeScript. Preserve
 the High/Medium/Low presets, Italian/English selection, explicit model downloads,
 progress, cancellation and TXT exports. Keep the Python CLI for automation.

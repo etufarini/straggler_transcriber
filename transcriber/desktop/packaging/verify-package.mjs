@@ -42,7 +42,7 @@ export function verifyPackage(bundle) {
       if (extraction.status !== 0) throw new Error('Could not extract the Debian package.');
       root = temporary;
     } else {
-      const apps = find(bundle, 'Faster Whisper Transcriber.app');
+      const apps = find(bundle, 'Straggler Transcriber.app');
       if (apps.length !== 1) throw new Error('Expected exactly one macOS application candidate.');
       root = apps[0];
     }

@@ -6,7 +6,16 @@
 import { expect, test } from '@playwright/test';
 
 test('ordinary browser preview cannot start native work', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
+  await expect(page).toHaveTitle('Straggler Transcriber');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Straggler Transcriber');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await expect
+    .poll(() =>
+      page.locator('.brand-icon').evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
   await expect(page.getByText('Interface preview', { exact: false })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start transcription' })).toBeDisabled();
 });

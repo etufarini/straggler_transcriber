@@ -4,14 +4,22 @@
  */
 :root {
   font-family:
+    Inter,
     ui-sans-serif,
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  color: #17283e;
-  background: #edf3f7;
+  --text: #f3f6ff;
+  --muted: #b3c0e6;
+  --border: #3a4c8a;
+  --field: #18224a;
+  --cyan: #5fd6ff;
+  color-scheme: dark;
+  font-size: 14px;
+  color: var(--text);
+  background: #080d26;
   font-synthesis: none;
   line-height: 1.5;
 }
@@ -20,6 +28,15 @@
 }
 body {
   margin: 0;
+  min-height: 100vh;
+  background:
+    url('./assets/starfield.svg') 0 0 / 720px 720px,
+    url('./assets/starfield-light.svg') 0 0 / 900px 900px,
+    radial-gradient(360px 220px at 78% -4%, #cad8ff2e, transparent 70%),
+    radial-gradient(760px 520px at 84% -8%, #4f86ff47, transparent 65%),
+    radial-gradient(820px 620px at 6% 108%, #6a5cff33, transparent 65%),
+    radial-gradient(620px 440px at 102% 104%, #ff9e6b17, transparent 70%),
+    linear-gradient(#141d3d, #0d1534 55%, #080d26);
 }
 button,
 select {
@@ -28,24 +45,24 @@ select {
 button {
   min-height: 44px;
   padding: 10px 18px;
-  border: 1px solid #b5c7d6;
+  border: 1px solid var(--border);
   border-radius: 9px;
-  color: #234563;
-  background: #fff;
+  color: var(--text);
+  background: #24315f;
   cursor: pointer;
   font-weight: 600;
 }
-button:hover:not(:disabled) {
-  background: #eaf4fb;
-  border-color: #4281a8;
+button:where(:hover:not(:disabled, .primary, .danger, .text-button)) {
+  background: #30427e;
+  border-color: #7196ff;
 }
 button:disabled {
-  opacity: 0.55;
+  opacity: 0.68;
   cursor: default;
 }
 button:focus-visible,
 select:focus-visible {
-  outline: 3px solid #0778b7;
+  outline: 3px solid #9db4ff;
   outline-offset: 3px;
 }
 .app-shell {
@@ -55,57 +72,59 @@ select:focus-visible {
 }
 header {
   display: flex;
-  gap: 18px;
+  gap: 16px;
   align-items: center;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 .brand-icon {
-  flex: 0 0 64px;
+  width: 64px;
   height: 64px;
-  display: grid;
-  place-items: center;
-  border-radius: 18px;
-  background: #d5edf1;
-  color: #006675;
-  font-size: 34px;
+  background: #141d3d;
+  border: 1px solid #33437a;
+  border-radius: 16px;
 }
 h1 {
-  font-size: clamp(23px, 3vw, 31px);
+  font-size: clamp(23px, 3vw, 28px);
   letter-spacing: -0.8px;
   margin: 2px 0 4px;
   line-height: 1.2;
 }
 h2 {
   margin: 8px 0;
-  font-size: 23px;
+  font-size: 20px;
   overflow-wrap: anywhere;
 }
 p {
-  margin: 6px 0;
+  margin: 4px 0;
 }
 header p,
 .drop-area p,
 footer {
-  color: #50657b;
+  color: var(--muted);
 }
 .eyebrow {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
+  color: #9cbcff;
 }
 .drop-area {
-  background: #fff;
-  border: 2px dashed #b8cddc;
+  background: #18224acc;
+  border: 1px dashed #7196ff;
   border-radius: 16px;
   text-align: center;
-  padding: 24px;
+  padding: 20px;
 }
 .drop-area button {
   margin-top: 14px;
 }
 .file-symbol {
-  font-size: 30px;
-  color: #08758a;
+  display: block;
+  width: 40px;
+  margin: auto;
+  stroke: var(--cyan);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 .file-path {
   font-size: 12px;
@@ -118,28 +137,42 @@ footer {
   margin: 22px 0;
 }
 label {
+  position: relative;
   font-size: 13px;
   font-weight: 600;
 }
 select {
   display: block;
+  appearance: none;
   width: 100%;
   min-height: 44px;
-  padding: 9px 12px;
+  padding: 9px 36px 9px 12px;
   margin-top: 7px;
-  color: #17283e;
-  background: white;
-  border: 1px solid #b5c7d6;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
   border-radius: 8px;
+}
+label::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  bottom: 20px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 .model-panel {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   padding: 20px;
-  background: #e1ecf2;
-  border: 1px solid #c3d5df;
+  background: #1c2750;
+  border: 1px solid #3d55a6;
   border-radius: 12px;
 }
 .model-panel p {
@@ -147,12 +180,15 @@ select {
   font-weight: 600;
 }
 .available {
-  color: #006641;
+  color: #4fe3b0;
+}
+.text-button:hover {
+  color: var(--cyan);
 }
 .text-button {
   padding: 0 2px;
   min-height: 28px;
-  color: #096596;
+  color: #9cbcff;
   background: transparent;
   border: 0;
   font-size: 13px;
@@ -171,17 +207,21 @@ select {
 }
 .primary {
   color: white;
-  background: #006d82;
-  border-color: #006d82;
+  background: linear-gradient(#3568f5, #2b5de8);
+  border-color: #4f86ff;
 }
 .primary:hover:not(:disabled) {
   color: white;
-  background: #00586a;
+  background: #2654d6;
 }
-.danger {
-  color: #a1203b;
-  background: #fff5f7;
-  border-color: #e5bdc7;
+.danger:hover:not(:disabled) {
+  background: #642840;
+}
+.danger,
+.error {
+  color: #ffc6d6;
+  background: #3a1f33;
+  border: 1px solid #9a4a6a;
 }
 .progress-area {
   margin-top: 20px;
@@ -193,7 +233,7 @@ select {
 progress {
   width: 100%;
   height: 8px;
-  accent-color: #00798d;
+  accent-color: var(--cyan);
 }
 .error,
 .notice {
@@ -202,11 +242,6 @@ progress {
   margin: 18px 0;
   font-size: 13px;
 }
-.error {
-  color: #8e1931;
-  background: #fff0f2;
-  border: 1px solid #e8bac3;
-}
 .error p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -214,29 +249,29 @@ progress {
   overflow: auto;
 }
 .notice {
-  background: #fff5d6;
-  border: 1px solid #dec991;
-  color: #64511e;
+  background: #342b26;
+  border: 1px solid #87694c;
+  color: #ffdcac;
 }
 .result-note {
-  color: #006641;
+  color: #4fe3b0;
   font-size: 13px;
 }
 footer {
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 26px;
 }
 dialog {
   color: inherit;
-  background: white;
+  background: var(--field);
   width: min(460px, calc(100% - 32px));
-  border: 1px solid #b5c7d6;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 26px;
-  box-shadow: 0 16px 64px #17283e44;
+  box-shadow: 0 16px 64px #050a1fcc;
 }
 dialog::backdrop {
-  background: #17283e88;
+  background: #050a1fcc;
 }
 dialog h2 {
   font-size: 20px;
@@ -253,7 +288,7 @@ dialog .actions {
     gap: 12px;
   }
   .brand-icon {
-    flex-basis: 48px;
+    width: 48px;
     height: 48px;
   }
   .model-panel {

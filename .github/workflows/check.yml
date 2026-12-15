@@ -1,6 +1,6 @@
 # check.yml
 # Check renderer and native behavior without model weights or GPU requirements.
-name: Faster Whisper Transcriber checks
+name: Straggler Transcriber checks
 on:
   push:
     branches: [main]

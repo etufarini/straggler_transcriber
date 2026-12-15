@@ -4,6 +4,7 @@
  * immediate duplicate actions before React rerenders. Native Rust enforces it too.
  */
 import { useEffect, useRef, useState } from 'react';
+import brandMark from '../assets/brand-mark.svg';
 import * as desktop from '../services/desktop';
 import { progressLabel, supportedInput } from '../domain/transcription';
 import type { Configuration, Language, Preset } from '../domain/transcription';
@@ -238,7 +239,7 @@ export default function App() {
   closeRef.current = () => {
     if (active.current || (text && !saved))
       setDecision({
-        title: 'Close Faster Whisper Transcriber?',
+        title: 'Close Straggler Transcriber?',
         message: active.current
           ? 'The active operation will be stopped. Any unsaved transcription will be discarded.'
           : 'The unsaved transcription will be discarded. Choose Save TXT first to keep it.',
@@ -268,12 +269,9 @@ export default function App() {
   return (
     <main className="app-shell">
       <header>
-        <div className="brand-icon" aria-hidden="true">
-          ▥
-        </div>
+        <img className="brand-icon" src={brandMark} alt="" />
         <div>
-          <p className="eyebrow">LOCAL AUDIO TO TEXT</p>
-          <h1>Faster Whisper Transcriber</h1>
+          <h1>Straggler Transcriber</h1>
           <p>Transcribe on your computer. Your recordings stay here.</p>
         </div>
       </header>

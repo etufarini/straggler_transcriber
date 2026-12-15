@@ -1,6 +1,6 @@
-# Faster Whisper Transcriber user and developer guide
+# Straggler Transcriber user and developer guide
 
-Faster Whisper Transcriber converts one local MP3 or MP4 recording into TXT using
+Straggler Transcriber converts one local MP3 or MP4 recording into TXT using
 faster-whisper. The application owns its internal Python process; no separate
 service or local HTTP port is required.
 

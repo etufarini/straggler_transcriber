@@ -26,9 +26,9 @@ export default function InputPanel({
   return (
     <section aria-label="Transcription options">
       <div className="drop-area">
-        <span className="file-symbol" aria-hidden="true">
-          ↧
-        </span>
+        <svg className="file-symbol" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M4 17v6m6-12v18m6-24v30m6-22v14m6-18v22m6-15v8" />
+        </svg>
         <h2>{input ? input.split(/[\\/]/).at(-1) : 'Choose a recording'}</h2>
         <p>
           {input
