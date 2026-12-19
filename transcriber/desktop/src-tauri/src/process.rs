@@ -153,7 +153,12 @@ fn monitor(
                     return Err("The worker sent output after its terminal result.".into());
                 }
                 match message["event"].as_str() {
-                    Some("progress") => progress(message),
+                    Some("progress") => {
+                        if request["action"] == "download" {
+                            validate_download_progress(&message)?;
+                        }
+                        progress(message)
+                    }
                     Some("result") => {
                         validate_result(request, &message)?;
                         terminal = Some(message);
@@ -181,6 +186,36 @@ fn monitor(
             }
             thread::sleep(Duration::from_millis(10));
         }
+    }
+}
+
+// Only forward consistent counters. A missing total cannot imply a percentage.
+fn validate_download_progress(message: &Value) -> Result<()> {
+    let invalid = || "Invalid download progress.".to_string();
+    let percent = &message["percent"];
+    match message["phase"].as_str() {
+        Some("preparing" | "verifying") if percent.is_null() => Ok(()),
+        Some("downloading") => {
+            let done = message["completedBytes"].as_u64().ok_or_else(invalid)?;
+            let total = &message["totalBytes"];
+            for key in ["bytesPerSecond", "secondsLeft"] {
+                if !message[key].is_null() && message[key].as_u64().is_none() {
+                    return Err(invalid());
+                }
+            }
+            if total.is_null() && percent.is_null() && message["secondsLeft"].is_null() {
+                return Ok(());
+            }
+            let size = total.as_u64().ok_or_else(invalid)?;
+            if size == 0
+                || done > size
+                || percent.as_u64() != Some(done.checked_mul(100).ok_or_else(invalid)? / size)
+            {
+                return Err(invalid());
+            }
+            Ok(())
+        }
+        _ => Err(invalid()),
     }
 }
 

@@ -43,6 +43,7 @@ fn validates_worker_protocol_and_recovers_after_failures() {
         ("normal", None),
         ("log-flood", None),
         ("wrong-id", Some("identifier mismatch")),
+        ("bad-progress", Some("Invalid download progress")),
         ("malformed", Some("Invalid worker output")),
         ("duplicate", Some("after its terminal result")),
         ("no-result", Some("without a result")),

@@ -171,3 +171,45 @@ test('keyboard selection, narrow settings and model actions stay accessible', as
     page.getByText('/fixture/Documents/Straggler Transcriber/example.txt'),
   ).toBeVisible();
 });
+
+test('model progress identifies the active preset and clears on cancellation', async ({ page }) => {
+  await page.goto('/?scenario=transfer');
+  await page.getByText('Settings', { exact: true }).click();
+  await page.getByText('Models', { exact: true }).click();
+  const models = page.getByRole('region', { name: 'Model availability' });
+  await models.last().getByText('Download model').click();
+  await expect(models.first().getByRole('progressbar')).toHaveCount(0);
+  await expect(models.first().getByText('Download model')).toBeDisabled();
+  await expect(models.last().getByRole('progressbar')).toHaveAttribute('value', /^[1-9]/);
+  await expect(models.last()).toContainText(' / 100.0 MiB');
+  await expect(models.last()).toContainText('1.0 MiB/s');
+  await expect(models.last()).toContainText('left');
+  await models.last().getByText('Cancel').click();
+  await expect(page.getByRole('status')).toHaveText('Operation cancelled');
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await expect(models.last().getByText('Download model')).toBeEnabled();
+});
+
+test('unknown download size keeps a byte count without a fabricated percentage', async ({
+  page,
+}) => {
+  await page.goto('/?scenario=unknown-size');
+  await page.getByText('Download model').click();
+  const panel = page.locator('.model-panel');
+  await expect(panel).toContainText('MiB/s');
+  await expect(panel.getByRole('progressbar')).not.toHaveAttribute('value');
+  await expect(panel).not.toContainText('%');
+  await expect(panel).not.toContainText('left');
+  await panel.getByText('Cancel').click();
+  await expect(page.getByRole('status')).toHaveText('Operation cancelled');
+});
+
+test('a failed post-download inspection never announces a ready model', async ({ page }) => {
+  await page.goto('/?scenario=incomplete');
+  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Download model').click();
+  await expect(page.getByRole('alert')).toContainText('missing or incomplete');
+  await expect(page.getByRole('status')).toHaveText('Operation failed');
+  await expect(page.getByText('Start transcription')).toBeDisabled();
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+});

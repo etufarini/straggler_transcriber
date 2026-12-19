@@ -7,8 +7,7 @@ inference batches. Inspection never imports PyTorch or loads model weights.
 
 import json
 from pathlib import Path
-import platform
-import sys
+from download_progress import download_snapshot
 
 # Pin the revision and exact weight size together for each independent cache entry.
 MODELS = {
@@ -21,7 +20,6 @@ FILES = (
     "alignment_tokenizer/tokenizer.json", "alignment_tokenizer/tokenizer_config.json",
     "chat_template.jinja", "model.safetensors",
 )
-INTEL_MAC = sys.platform == "darwin" and platform.machine() == "x86_64"
 
 
 # Require the complete pinned snapshot, including the processor's second tokenizer.
@@ -38,24 +36,28 @@ def complete(snapshot: Path, weight_bytes: int) -> bool:
         return False
 
 
-# Restrict downloads to public inference assets. Keep inspection offline.
-def snapshot_path(model_name: str, cache: Path, *, download: bool = False) -> Path | None:
+# Only an explicit download can access the network. The pinned revision also
+# identifies an existing local snapshot without relying on a mutable main ref.
+def snapshot_path(model_name: str, cache: Path, *, report=None) -> Path | None:
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import LocalEntryNotFoundError
 
-    if INTEL_MAC:
-        raise RuntimeError("Cohere Transcribe 2 requires Linux or Apple silicon.")
     revision, weight_bytes = MODELS[model_name]
+    repo = f"CohereLabs/{model_name}"
+    options = dict(revision=revision, cache_dir=str(cache), token=False, allow_patterns=list(FILES))
     try:
-        snapshot = Path(snapshot_download(
-            f"CohereLabs/{model_name}", revision=revision, cache_dir=str(cache), token=False,
-            allow_patterns=list(FILES), local_files_only=not download,
-        ))
+        snapshot = Path(snapshot_download(repo, local_files_only=True, **options))
+        if complete(snapshot, weight_bytes):
+            return snapshot
     except (LocalEntryNotFoundError, FileNotFoundError):
-        if download:
-            raise
+        pass
+    if report is None:
         return None
-    return snapshot if complete(snapshot, weight_bytes) else None
+    cache.mkdir(parents=True, exist_ok=True)
+    snapshot = download_snapshot(repo, report=report, local_files_only=False, **options)
+    if not complete(snapshot, weight_bytes):
+        raise RuntimeError("The downloaded Cohere model is incomplete.")
+    return snapshot
 
 
 # Allow the frozen runtime to verify lazy imports without opening a model.

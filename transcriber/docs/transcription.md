@@ -6,30 +6,34 @@ preset under **Transcription quality**.
 
 | Preset | Model | Decoding mode |
 | --- | --- | --- |
-| Standard (default on Linux and Apple silicon) | `cohere-transcribe-2.0-nano` | verbatim |
-| High Accuracy (Linux and Apple silicon) | `cohere-transcribe-2.0` | verbatim |
-| Standard (default on Intel Macs) | `small` | balanced |
-| High Accuracy (Intel Macs) | `large-v3` | accurate |
+| Standard (default) | `cohere-transcribe-2.0-nano` | verbatim |
+| High Accuracy | `cohere-transcribe-2.0` | verbatim |
 
 Both Cohere models use the CPU and retain spoken repetitions and fillers.
 Standard needs about 870 MiB of weights. High Accuracy needs about 4 GiB
 and peaked at about 13 GiB of RAM in a two-minute Linux CPU test.
 Each model downloads separately. Existing models remain intact.
-Intel Macs use Whisper because the pinned PyTorch release lacks an Intel macOS wheel.
 
-Both engines decode to mono at 16 kHz using the FFmpeg libraries bundled with
-PyAV. Cohere splits the decoded waveform near quiet points and processes one
-chunk of up to 35 seconds at a time. The full waveform stays in memory. Whisper
-keeps its existing voice detection and decoding settings.
+PyAV decodes the first audio stream to mono at 16 kHz. Cohere splits the decoded waveform near quiet points and processes one
+chunk of up to 35 seconds at a time. The full waveform stays in memory.
 
 **Download model** is an explicit network action. Until the required local files
 resolve, the model remains missing/incomplete and **Start transcription** stays
 disabled. **Check model** refreshes availability if files were changed outside the
-application. A download indicator is indeterminate; transcription percentages track
-processed audio duration for Cohere and segment timestamps for Whisper. Loading/decoding
-are shown separately and can take time before the first percentage.
+application.
 
-**Stop** terminates/reaps the internal worker and releases controls after completion.
+Follow the selected model on the main screen or in **Settings → Models**.
+During preparation the bar has no percentage. When the total is known, it
+shows how much of the pending files is on disk, including resumed data.
+Complete cached files are excluded. The average network speed can differ
+from the rate of file completion because the transfer may be compressed.
+The time estimate appears after enough data is available. If updates stall,
+the estimates disappear. Select **Cancel** to stop a download.
+
+At 100% the app still needs to check the files. Wait for **Available locally**.
+During transcription, **Stop** cancels the worker. Loading and decoding can
+take time before the first percentage, which tracks processed audio duration.
+
 An interrupted download may leave Hub-managed partial files; a later explicit
 download lets the Hub client recover them. Partial folders are not treated as ready.
 An interrupted/failed transcription creates no new result. An earlier result stays

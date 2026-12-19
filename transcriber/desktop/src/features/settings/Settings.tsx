@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { version } from '../../../package.json';
 import Select from '../../components/Select';
 import Icon from '../../components/Icon';
-import ModelPanel from '../models/ModelPanel';
+import ModelPanel, { type Transfer } from '../models/ModelPanel';
 import {
   collisions,
   destination,
@@ -24,6 +24,7 @@ export type Page = (typeof pages)[number];
 
 // Downloads are explicit operations and remain independent of unapplied preferences.
 export default function Settings({
+  transfer,
   initial,
   preferences,
   input,
@@ -35,6 +36,7 @@ export default function Settings({
   onCheck,
   report,
 }: {
+  transfer: Transfer | null;
   initial: Page;
   preferences: Preferences;
   input: string | null;
@@ -78,6 +80,7 @@ export default function Settings({
         {pages.map((name) => (
           <button
             key={name}
+            disabled={locked}
             aria-current={page === name ? 'page' : undefined}
             onClick={() => setPage(name)}
           >
@@ -153,14 +156,7 @@ export default function Settings({
         {page === 'Models' &&
           (Object.keys(qualities) as Preset[]).map((name) => {
             const model = config?.presets[name].model;
-            const size =
-              model === 'small'
-                ? '460 MiB'
-                : model === 'large-v3'
-                  ? '2.9 GiB'
-                  : name === 'Standard'
-                    ? '870 MiB'
-                    : '4 GiB';
+            const size = name === 'Standard' ? '870 MiB' : '4 GiB';
             return (
               <div key={name}>
                 <h3>
@@ -168,6 +164,7 @@ export default function Settings({
                   {model && ' · about ' + size}
                 </h3>
                 <ModelPanel
+                  transfer={transfer}
                   config={config}
                   busy={locked}
                   preset={name}
@@ -192,7 +189,7 @@ export default function Settings({
         {page === 'About' && (
           <>
             <h3>Straggler Transcriber {version}</h3>
-            <p>Local MP3 and MP4 transcription with Cohere Transcribe 2 and faster-whisper.</p>
+            <p>Local MP3 and MP4 transcription with Cohere Transcribe 2.</p>
             <p>Apache License 2.0</p>
             <div className="actions">
               <button onClick={() => void desktop.projectPage(false).catch(report)}>GitHub</button>

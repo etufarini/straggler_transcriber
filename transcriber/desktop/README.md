@@ -1,7 +1,7 @@
 # Desktop development
 
 Use this page for commands and test contracts. The
-[user and developer guide](../docs/guide.md) covers behavior, the CLI, storage,
+[user and developer guide](../docs/guide.md) covers behavior, storage,
 architecture, troubleshooting and packaging.
 
 Keep React composition, features, domain data and the typed desktop service
@@ -99,12 +99,21 @@ required. Inspection has a 30-second deadline; inference/download have no fixed
 time limit and remain cancellable. The worker must exit within five seconds after
 its result. Rust retains/reaps the owned child on every exit path.
 
+Download events use `preparing`, `downloading` and `verifying`. The middle phase
+reports `completedBytes` and nullable `totalBytes`, `percent`, `bytesPerSecond`
+and `secondsLeft`. The pinned Hub exposes separate aggregate counters for
+network and reconstructed bytes. Test both on upgrades. Only a successful
+terminal result and local inspection can mark the model available.
+
 Tests use temporary user directories and fake workers. Browser fixtures load only
 when Vite serves an explicit scenario; release assets exclude them. Preview URLs:
 
 ```text
 http://127.0.0.1:1420/?scenario=ready
 http://127.0.0.1:1420/?scenario=missing
+http://127.0.0.1:1420/?scenario=transfer
+http://127.0.0.1:1420/?scenario=unknown-size
+http://127.0.0.1:1420/?scenario=incomplete
 http://127.0.0.1:1420/?scenario=slow
 http://127.0.0.1:1420/?scenario=failure
 http://127.0.0.1:1420/?scenario=save-error
@@ -114,7 +123,7 @@ All are labelled simulations. They do not prove inference quality or native
 dialog behavior. Python tests exercise actual local Hub snapshot resolution,
 normalization and decoding of generated MP3/MP4 files without model weights or
 network access. The upstream contracts are
-[faster-whisper 1.2.1](https://github.com/SYSTRAN/faster-whisper/tree/v1.2.1),
+[PyAV](https://github.com/PyAV-Org/PyAV),
 [Tauri IPC channels](https://v2.tauri.app/develop/calling-frontend/#channels) and
 [PyInstaller onedir bundles](https://pyinstaller.org/en/stable/operating-mode.html).
 
@@ -125,14 +134,12 @@ the latter deliberately with `uv pip compile engine/pyproject.toml --extra packa
 --universal --python-version 3.12 --generate-hashes --output-file engine/requirements.lock`
 from `transcriber/`; uv is a maintainer tool, not an installation prerequisite.
 Linux installs the hash-pinned CPU build of PyTorch from the PyTorch wheel
-index. Apple silicon uses the standard PyPI wheel. Intel macOS omits PyTorch
-and Transformers and uses Whisper for both presets. The package check imports the
+index. Apple silicon uses the standard PyPI wheel. The package check imports the
 Cohere runtime on supported platforms without loading weights. When upgrading
 Transformers, check the feature extractor's quiet-point splitter with the
 chunk progress test and a separate real long-audio run.
-Intel macOS pins ONNX Runtime 1.23.2 because newer releases lack Intel wheels.
 The application minimum is macOS 14 because of the pinned ARM64 media wheels.
-Keep PyAV below 19 while using faster-whisper 1.2.1: its decoder still passes
+The direct PyAV decoder passes
 `metadata_errors` to `av.open`. The real MP3/MP4 decoding test must pass before
 lifting this compatibility constraint, even when dependency resolution succeeds.
 See the [PyAV 19 API removals](https://github.com/PyAV-Org/PyAV/blob/v19.0.2/CHANGELOG.rst).
@@ -142,12 +149,9 @@ The scoped minimatch overrides follow Straggler's toolchain workaround; reassess
 them when updating their parents. `allowScripts` approves the pinned esbuild
 install script. Do not apply automatic major downgrades or suppress audit results.
 
-The current dev-tool graph reports
-[GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), an unpatched
-picomatch glob-pattern ReDoS advisory, including propagated parent alerts.
-Its glob callers here operate on repository-controlled build/test patterns; it
-is absent from production dependencies (`npm audit --omit=dev`). Recheck upstream
-when updating tooling; this is not a claim that the dependency itself is fixed.
+Compare the full audit with `npm audit --omit=dev` and review findings for
+both the development tools and the shipped application. Keep audit evidence
+with the candidate since published advisories change independently of the lock.
 
 ## Packaging commands
 
@@ -155,6 +159,10 @@ See the [packaging guide](../docs/guide.md#packaging-and-releases). A plain Taur
 build does not prepare the internal engine; `npm run bundle` does. Prepared workers,
 licenses, provenance and native candidates stay under `packaging/generated`.
 Source setup and packaging download code dependencies, never model weights.
+
+Build release candidates from a fresh checkout. The install hook preserves
+existing Python environments, which can retain packages from earlier releases.
+Check the recorded dependency inventory against the current lock.
 
 For a native release build, use `npm run bundle -- --bundles dmg` on macOS
 or `npm run bundle -- --bundles deb` on Ubuntu. From this directory run

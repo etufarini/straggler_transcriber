@@ -203,6 +203,18 @@ try {
     console.log(`PASS: native ${mode} opens and closes correctly without models.`);
   } else {
     await status('Ready');
+    await click('Settings');
+    await click('Models');
+    await click('Download model');
+    await until(
+      () => evaluate('document.querySelector(".model-panel progress")?.value === 12'),
+      'download progress through IPC',
+    );
+    const downloadPid = Number(await readFile(record, 'utf8'));
+    await click('Cancel');
+    await status('Operation cancelled');
+    assert.ok(exited(downloadPid));
+    await click('Back');
     const media = path.join(stage, "recording ' literal.MP3");
     await writeFile(media, 'synthetic media');
     await drop(media);

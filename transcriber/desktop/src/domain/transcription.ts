@@ -17,12 +17,18 @@ export interface Operation {
   language: Language;
   input: string | null;
 }
-export interface Progress {
+export interface DownloadProgress {
+  phase: string;
+  percent: number | null;
+  completedBytes?: number;
+  totalBytes?: number | null;
+  bytesPerSecond?: number | null;
+  secondsLeft?: number | null;
+}
+export interface Progress extends DownloadProgress {
   version: 1;
   id: number;
   event: 'progress';
-  phase: string;
-  percent: number | null;
 }
 export interface Result {
   text?: string;
@@ -40,7 +46,9 @@ export function outputName(input: string): string {
 }
 
 // Keep user-facing phase text truthful during model loading and media processing.
-export function progressLabel(progress: Progress): string {
+export function progressLabel(progress: DownloadProgress): string {
+  if (progress.phase === 'preparing') return 'Preparing download…';
+  if (progress.phase === 'verifying') return 'Verifying model…';
   if (progress.phase === 'downloading') return 'Downloading model…';
   if (progress.phase === 'loading') return 'Loading model and decoding media…';
   return `Transcribing… ${progress.percent ?? 0}%`;

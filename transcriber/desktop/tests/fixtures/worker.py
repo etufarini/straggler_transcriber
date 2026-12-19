@@ -35,10 +35,15 @@ elif mode == "invalid-result":
     emit("result", available="not a boolean")
 else:
     if request["action"] == "inspect":
-        emit("result", models={"Standard": True, "High Accuracy": True})
+        emit("result", models={"Standard": True, "High Accuracy": False})
     else:
-        emit("progress", phase="transcribing", percent=12)
-        if mode == "slow" or "slow" in (request.get("input") or ""):
+        if request["action"] == "download":
+            emit("progress", phase="downloading", percent=12, completedBytes=12,
+                 totalBytes=10 if mode == "bad-progress" else 100)
+        else:
+            emit("progress", phase="transcribing", percent=12)
+        if (mode == "slow" or "slow" in (request.get("input") or "")
+                or (request["action"] == "download" and request.get("preset") == "High Accuracy")):
             time.sleep(60)
         if mode == "log-flood":
             sys.stderr.write("diagnostic " * 100000)

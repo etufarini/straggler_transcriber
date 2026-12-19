@@ -37,7 +37,6 @@ def version():
 def inventory(number):
     return {
         ("Darwin", "arm64"): f"Straggler-Transcriber-{number}-macos-arm64.dmg",
-        ("Darwin", "x86_64"): f"Straggler-Transcriber-{number}-macos-x86_64.dmg",
         ("Linux", "aarch64"): f"straggler-transcriber_{number}_arm64.deb",
         ("Linux", "x86_64"): f"straggler-transcriber_{number}_amd64.deb",
     }

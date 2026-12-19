@@ -13,9 +13,10 @@ first. Keep user changes intact and separate development from release approval.
 ## Purpose and boundaries
 
 Straggler Transcriber is a local MP3/MP4 transcription application using
-Cohere Transcribe 2 and faster-whisper. Target Linux and macOS with Tauri 2, React and TypeScript. Preserve
+Cohere Transcribe 2 and direct PyAV decoding. Target Linux x86-64/ARM64 and
+macOS Apple silicon with Tauri 2, React and TypeScript. Preserve
 the Standard and High Accuracy presets, Italian/English selection, explicit model downloads,
-progress, cancellation and TXT exports. Keep the Python CLI for automation.
+progress, cancellation and TXT exports. Python runs only as an internal worker.
 Do not introduce cloud transcription, a persistent server, history or queues
 without an approved scope. Comments, UI messages and documentation are in English.
 Development and required checks need no GPU, model weights or inference service.
@@ -40,7 +41,7 @@ and explain any necessary complexity. Keep builds warning-free.
 ## Architecture and compatibility
 
 Keep the visible root limited to README.md, AGENTS.md, LICENSE and transcriber/.
-Keep desktop code in transcriber/desktop/, Python engine/CLI in transcriber/engine/,
+Keep desktop code in transcriber/desktop/, Python engine in transcriber/engine/,
 the runner in transcriber/tests/run.sh and documentation in transcriber/docs/.
 Frontend modules separate app composition, features, shared controls and domain
 data. All IPC, native dialogs and window events belong in services/desktop.ts.
@@ -55,10 +56,9 @@ directory. Introduce platform modules only for actual platform differences.
 
 ### Configuration and compatibility
 
-Preserve preset/model/decoding mappings and CLI flags. Share owning definitions
+Preserve preset/model/decoding mappings. Share owning definitions
 with frontend fixtures rather than copying rules. Validate at native and engine
-boundaries. Snapshot options at start. Never infer CUDA availability solely from
-CUDA_VISIBLE_DEVICES; CPU operation must remain possible without CUDA.
+boundaries. Snapshot options at start. Keep CPU operation independent of GPU drivers.
 Use platform-appropriate storage and reuse the existing macOS model cache without
 copying/merging it. Resolve required files before declaring a model available.
 Transcription is local-files-only; downloading is a separate explicit action.
@@ -74,6 +74,9 @@ dependencies/models, decoding errors, crashes and export failures explicitly.
 Fixtures are development-only, visibly labelled and excluded from release assets.
 Preserve keyboard access, focus, contrast and reduced motion. Keep the interface
 focused on choosing a file/options, preparing a model, transcribing and saving.
+
+Report download percentages only from measured file bytes and a known total.
+Keep cancellation available and verify local model files before reporting success.
 
 Automatic TXT saving defaults to the recording directory. Show the proposed
 destination before starting and the committed path afterwards. Keep both files
@@ -102,7 +105,7 @@ run desktop. The install hook prepares a local Python environment with pinned
 dependencies. It must not install system packages, fetch toolchains or load/download
 models. Document the Python prerequisite. Rust launches the engine automatically;
 no separate service command or backend selection is needed.
-Packages include Python, faster-whisper, native libraries, licenses and dependency
+Packages include Python, Cohere dependencies, PyAV, native libraries, licenses and dependency
 provenance. Installed startup must not invoke pip, compile or need Python/Node/Rust
 from PATH. Build on matching operating systems/architectures and verify resources
 and dynamic dependencies. Ad hoc signing is not signing for public distribution

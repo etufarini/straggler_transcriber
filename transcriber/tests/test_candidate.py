@@ -18,7 +18,7 @@ class CandidateTest(unittest.TestCase):
     def test_inventory(self):
         number = candidate.version()
         names = candidate.inventory(number)
-        self.assertEqual(len(set(names.values())), 4)
+        self.assertEqual(set(names), {("Darwin", "arm64"), ("Linux", "aarch64"), ("Linux", "x86_64")})
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
             inputs = folder / "artifacts"
@@ -29,7 +29,7 @@ class CandidateTest(unittest.TestCase):
                 package.write_bytes(b"abc")
                 digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
                 (package.parent / "SHA256SUMS").write_text(f"{digest}  {name}\n")
-                if index == 2:
+                if index == len(names) - 2:
                     with self.assertRaisesRegex(ValueError, "Missing packages"):
                         candidate.assemble(number, inputs, release)
             package.write_bytes(b"changed")

@@ -19,13 +19,9 @@ describe('media boundaries', () => {
     expect(presets).toEqual({
       Standard: {
         model: 'cohere-transcribe-2.0-nano',
-        mode: 'verbatim',
-        intelMac: { model: 'small', mode: 'balanced' },
       },
       'High Accuracy': {
         model: 'cohere-transcribe-2.0',
-        mode: 'verbatim',
-        intelMac: { model: 'large-v3', mode: 'accurate' },
       },
     });
   });

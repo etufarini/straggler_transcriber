@@ -8,9 +8,20 @@ import type { Configuration, Operation, Progress, Result } from '../domain/trans
 
 // Keep fake state per page so browser checks cannot use personal models or data.
 export function createFixture(scenario: string) {
-  if (!['ready', 'missing', 'failure', 'slow', 'save-error'].includes(scenario))
+  if (
+    ![
+      'ready',
+      'missing',
+      'failure',
+      'slow',
+      'save-error',
+      'transfer',
+      'unknown-size',
+      'incomplete',
+    ].includes(scenario)
+  )
     throw new Error(`Unknown development scenario: ${scenario}`);
-  const available = scenario !== 'missing';
+  const available = !['missing', 'transfer', 'unknown-size', 'incomplete'].includes(scenario);
   const models = { Standard: available, 'High Accuracy': available };
   const files = new Set<string>();
   let cancelled = false;
@@ -18,7 +29,9 @@ export function createFixture(scenario: string) {
   // Simulate only the typed desktop contract, with explicit cancellation boundaries.
   async function perform(request: Operation, progress: (value: Progress) => void): Promise<Result> {
     cancelled = false;
-    const steps = scenario === 'slow' ? 100 : 4;
+    const downloading = request.action === 'download';
+    const steps = ['slow', 'transfer', 'unknown-size'].includes(scenario) ? 100 : 4;
+    const known = scenario !== 'unknown-size';
     for (let step = 0; step < steps; step++) {
       await new Promise((resolve) => setTimeout(resolve, 30));
       if (cancelled) throw new Error('Operation cancelled.');
@@ -26,14 +39,23 @@ export function createFixture(scenario: string) {
         version: 1,
         id: 1,
         event: 'progress',
-        phase: request.action === 'download' ? 'downloading' : 'transcribing',
-        percent: request.action === 'download' ? null : Math.floor((step / steps) * 100),
+        phase: downloading ? 'downloading' : 'transcribing',
+        percent: downloading && !known ? null : Math.floor((step / steps) * 100),
+        ...(downloading
+          ? {
+              completedBytes: step * 1048576,
+              totalBytes: known ? steps * 1048576 : null,
+              bytesPerSecond: 1048576,
+              secondsLeft: known ? steps - step : null,
+            }
+          : {}),
       });
     }
     if (scenario === 'failure') throw new Error('The internal engine exited unexpectedly.');
     if (request.action === 'download') {
-      models[request.preset] = true;
-      return { available };
+      progress({ version: 1, id: 1, event: 'progress', phase: 'verifying', percent: null });
+      models[request.preset] = scenario !== 'incomplete';
+      return { available: true };
     }
     return { text: 'Example local transcription.\nSecond line.' };
   }

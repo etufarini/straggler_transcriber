@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Desktop transcription now uses only Cohere Transcribe 2 on Linux and
+  Apple silicon. The Python CLI and Intel Mac targets have been removed.
+- The model panel displays download progress, network speed and estimated
+  time remaining when available. Model files are checked before use.
 - The Tauri desktop app runs an integrated Python worker on Linux and macOS.
 - Standard and High Accuracy support Italian and English, with explicit model
   downloads, progress and cancellation.

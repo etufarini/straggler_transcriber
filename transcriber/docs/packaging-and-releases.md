@@ -42,8 +42,8 @@ Approve an exact version, commit SHA and notes before publishing a Tauri release
    [changelog](CHANGELOG.md). Record the full candidate commit SHA.
 2. Run the complete checks on that commit. Dispatch **Optional desktop packages**
    on the same ref. The workflow builds on Ubuntu x86-64 and ARM64 plus macOS
-   Apple silicon and Intel. Each native job verifies its installed layout and
-   stages a named installer and checksum. The inventory job verifies all four
+   Apple silicon. Each native job verifies its installed layout and
+   stages a named installer and checksum. The inventory job verifies all three
    before producing `release-candidate-<sha>` with one combined `SHA256SUMS`.
 3. Extract the artifact into an empty directory. Verify it there with
    `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.

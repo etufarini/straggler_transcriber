@@ -7,8 +7,8 @@ Models live in the native application data directory under `models/faster-whispe
 
 When the previous macOS cache exists at `~/Library/Application Support/faster_whisper_transcriber/models/faster-whisper`,
 the application reuses it in place. It does not copy, delete or merge models.
-**Open model folder** opens the actual selected cache. The CLI retains its original
-working-directory cache unless `--model-cache-dir` is supplied.
+**Open model folder** opens the actual selected cache. Historical directory names are
+preserved so existing Cohere files remain discoverable.
 
 Only explicit model downloads contact the model host. Inspection/transcription
 use local-files-only and worker offline mode. Telemetry is disabled in the worker.

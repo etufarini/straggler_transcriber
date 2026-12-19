@@ -130,16 +130,7 @@ impl Runtime {
             },
             |_| {},
         )?;
-        let mut presets = serde_json::from_str::<Value>(PRESETS).map_err(|e| e.to_string())?;
-        if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
-            for preset in presets
-                .as_object_mut()
-                .ok_or("Invalid presets")?
-                .values_mut()
-            {
-                *preset = preset["intelMac"].take();
-            }
-        }
+        let presets = serde_json::from_str::<Value>(PRESETS).map_err(|e| e.to_string())?;
         Ok(json!({ "models": result["models"], "presets": presets, "cacheDir": self.cache }))
     }
 

@@ -482,3 +482,35 @@ dialog .actions {
     transition: none !important;
   }
 }
+.model-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  align-self: stretch;
+}
+.model-info progress {
+  display: block;
+  accent-color: #7196ff;
+  margin: 10px 0;
+}
+.model-info progress[value]::-webkit-progress-bar {
+  background: #0d1534;
+  border-radius: 8px;
+}
+.model-info progress[value]::-webkit-progress-value {
+  background: #7196ff;
+  border-radius: 8px;
+}
+.model-info progress[value] {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+}
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: #cad8ff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

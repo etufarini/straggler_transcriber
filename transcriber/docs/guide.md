@@ -1,12 +1,12 @@
 # Straggler Transcriber user and developer guide
 
 Straggler Transcriber converts one local MP3 or MP4 recording into TXT using
-Cohere Transcribe 2 and faster-whisper. The application owns its internal Python process; no separate
+Cohere Transcribe 2. The desktop app starts Python automatically. No separate
 service or local HTTP port is required.
 
 ## Getting started
 
-The desktop targets Ubuntu 24.04+ and macOS 14+, x86_64/ARM64, with a graphical
+The desktop targets Ubuntu 24.04+ (x86-64 or ARM64) and macOS 14+ (Apple silicon), with a graphical
 session. Windows is not currently a native target. A GPU is optional. Memory,
 disk usage and transcription time depend on the selected model and recording;
 the application does not invent fixed hardware requirements.
@@ -24,10 +24,6 @@ no Tauri release is currently advertised.
 ## Models, data and privacy
 
 [Downloads, cache, storage and privacy](models-and-data.md)
-
-## Command-line interface
-
-[Run the Python CLI](cli.md)
 
 ## Troubleshooting
 

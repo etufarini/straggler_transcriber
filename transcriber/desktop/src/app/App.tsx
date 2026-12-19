@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import brandMark from '../assets/brand-mark.svg';
 import * as desktop from '../services/desktop';
 import { progressLabel, supportedInput } from '../domain/transcription';
-import type { Configuration, Language, Preset } from '../domain/transcription';
+import type { Configuration, DownloadProgress, Language, Preset } from '../domain/transcription';
 import InputPanel from '../features/transcription/InputPanel';
 import ModelPanel from '../features/models/ModelPanel';
 import Confirmation from '../components/Confirmation';
@@ -34,6 +34,7 @@ export default function App() {
   const [documents, setDocuments] = useState('');
   const [settings, setSettings] = useState<Page | null>(null);
   const [result, setResult] = useState<Transcript | null>(null);
+  const [download, setDownload] = useState<(DownloadProgress & { preset: Preset }) | null>(null);
   const [running, setRunning] = useState(false);
   const [time, setTime] = useState(() => new Date());
   const target = input ? destination(input, preferences, language, documents, time) : '';
@@ -73,6 +74,7 @@ export default function App() {
   async function refresh() {
     const next = await desktop.configuration();
     if (mounted.current) setConfig(next);
+    return next;
   }
 
   // Surface failure details while retaining the result and any previously saved file.
@@ -181,20 +183,26 @@ export default function App() {
     setStopping(false);
     setError('');
     setPercent(null);
-    setStatus(action === 'download' ? 'Downloading model…' : 'Starting transcription…');
+    if (action === 'download') setDownload({ preset: model, phase: 'preparing', percent: null });
+    else setStatus('Starting transcription…');
     setRunning(true);
     const started = new Date();
     if (action === 'transcribe') setTime(started);
     const request = { action, preset: model, language, input };
+    let acceptingProgress = true;
     // Keep the current result until a replacement succeeds, including cancellation/errors.
     async function execute() {
       try {
         const result = await desktop.perform(request, (event) => {
-          if (mounted.current) {
-            setPercent(event.percent);
-            setStatus(progressLabel(event));
+          if (mounted.current && acceptingProgress) {
+            if (action === 'download') setDownload({ ...event, preset: model });
+            else {
+              setPercent(event.percent);
+              setStatus(progressLabel(event));
+            }
           }
         });
+        acceptingProgress = false;
         if (action === 'transcribe') {
           if (!result.text) throw new Error('The engine returned no transcription.');
           setRunning(false);
@@ -208,7 +216,10 @@ export default function App() {
           setStatus('Transcription complete');
           if (preferences.automatic) await write(completed, false);
         } else {
-          await refresh();
+          setDownload({ preset: model, phase: 'verifying', percent: null });
+          const checked = await refresh();
+          if (!checked.models[model])
+            throw new Error('The downloaded model is missing or incomplete.');
           setStatus('Model downloaded and ready');
         }
       } catch (failure) {
@@ -219,6 +230,8 @@ export default function App() {
           setStatus('Operation failed');
         }
       } finally {
+        acceptingProgress = false;
+        setDownload(null);
         setRunning(false);
         active.current = false;
         if (mounted.current && !closing.current) {
@@ -353,6 +366,7 @@ export default function App() {
     }
   }
 
+  const transfer = download ? { ...download, stopping, onCancel: () => void stop() } : null;
   return (
     <main className="app-shell">
       <header>
@@ -384,6 +398,7 @@ export default function App() {
       )}
       {settings ? (
         <Settings
+          transfer={transfer}
           preferences={preferences}
           initial={settings}
           input={input}
@@ -407,6 +422,7 @@ export default function App() {
             onLanguage={setLanguage}
           />
           <ModelPanel
+            transfer={transfer}
             config={config}
             preset={preset}
             busy={busy}
@@ -443,7 +459,7 @@ export default function App() {
           </button>
         </section>
       )}
-      {(!settings || running) && (
+      {!settings && (
         <div className="actions primary-actions">
           {!settings && (
             <button
@@ -455,7 +471,7 @@ export default function App() {
               Start transcription
             </button>
           )}
-          {running && (
+          {running && !download && (
             <button className="danger" disabled={stopping} onClick={() => void stop()}>
               <Icon name="stop" />
               {stopping ? 'Stopping…' : 'Stop'}
@@ -463,9 +479,14 @@ export default function App() {
           )}
         </div>
       )}
-      <section className="progress-area" aria-label="Operation progress" aria-busy={busy}>
+      <section
+        className="progress-area"
+        hidden={!!download}
+        aria-label="Operation progress"
+        aria-busy={busy}
+      >
         <p role="status">{status}</p>
-        {busy && (
+        {busy && !download && (
           <progress aria-label="Transcription progress" max="100" value={percent ?? undefined} />
         )}
       </section>

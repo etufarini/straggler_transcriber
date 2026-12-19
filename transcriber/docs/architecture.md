@@ -9,7 +9,7 @@ access package registries, but never downloads models.
 ```text
 React features → typed desktop service → Tauri commands → Rust validation/storage
                                                        → owned Python worker
-                                                       → Cohere/Transformers or faster-whisper/CTranslate2
+                                                       → PyAV and Cohere Transcribe 2
 ```
 
 `src/services/desktop.ts` owns all native IPC, dialogs and lifecycle subscriptions.
@@ -25,13 +25,12 @@ checks, with optional `frontend`, `runtime`, `browser`, `native` or `packaging`.
 The normal suite does not load models or use GPU/network inference. Real audio
 quality and native OS dialogs still need separate integration/manual validation.
 
-To compare Standard with the former Whisper presets, use pre-downloaded models,
+To compare Standard with High Accuracy, use pre-downloaded models,
 short mono 16 kHz PCM16 WAV files and independent UTF-8 references with matching
 names. Run from the repository root. Replace `it` with `en` for English clips.
-On Intel Macs Standard already uses Whisper Small, so this cannot evaluate Nano.
 
 ```bash
-for model in base small Standard "High Accuracy"; do
+for model in Standard "High Accuracy"; do
   transcriber/engine/.venv/bin/python transcriber/tests/benchmark_asr.py "$model" /path/to/cache clips/*.wav --lang it --references refs
 done
 ```

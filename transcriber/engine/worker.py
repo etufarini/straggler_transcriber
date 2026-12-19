@@ -14,16 +14,10 @@ import os
 from pathlib import Path
 import sys
 
-from cohere_engine import INTEL_MAC
-from transcription_core import (
-    download_missing_models,
-    model_exists_in_cache,
-    transcribe,
-)
+import cohere_engine
+from transcription_core import decode_audio_for_transcription
 
 PRESETS = json.loads(Path(__file__).with_name("presets.json").read_text(encoding="utf-8"))
-if INTEL_MAC:
-    PRESETS = {name: preset["intelMac"] for name, preset in PRESETS.items()}
 
 
 # Flush one complete protocol message before any potentially blocking inference.
@@ -64,21 +58,25 @@ def execute(request: dict, output) -> dict:
     os.environ["HF_HUB_OFFLINE"] = "0" if action == "download" else "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     if action == "inspect":
-        return {"models": {name: model_exists_in_cache(preset["model"], cache) for name, preset in PRESETS.items()}}
-    preset = PRESETS[request["preset"]]
+        return {"models": {name: cohere_engine.snapshot_path(preset["model"], cache) is not None
+                           for name, preset in PRESETS.items()}}
+    model = PRESETS[request["preset"]]["model"]
+
+    # Every update belongs to this single worker invocation.
+    def report(phase, percent, **metrics):
+        emit(output, request_id, "progress", phase=phase, percent=percent, **metrics)
+
     if action == "download":
-        emit(output, request_id, "progress", phase="downloading", percent=None)
-        download_missing_models([preset["model"]], cache)
+        report("preparing", None)
+        cohere_engine.snapshot_path(model, cache, report=report)
         return {"available": True}
-    if not model_exists_in_cache(preset["model"], cache):
+    snapshot = cohere_engine.snapshot_path(model, cache)
+    if snapshot is None:
         raise FileNotFoundError("The selected model is missing or incomplete. Download it first.")
-    emit(output, request_id, "progress", phase="loading", percent=None)
-    text = transcribe(
-        audio_path=Path(request["input"]), language=request["language"], prompt=None,
-        model_name=preset["model"], mode=preset["mode"], model_cache_dir=cache,
-        local_files_only=True,
-        progress_callback=lambda value: emit(output, request_id, "progress", phase="transcribing", percent=value),
-    )
+    report("loading", None)
+    audio = decode_audio_for_transcription(Path(request["input"]))
+    text = cohere_engine.transcribe(audio, snapshot, request["language"], None,
+                                    lambda value: report("transcribing", value))
     if not text:
         raise RuntimeError("No speech was transcribed from this file.")
     return {"text": text}
@@ -108,8 +106,7 @@ def main() -> int:
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--check-runtime"]:
-        import cohere_engine
-        if not INTEL_MAC:
-            cohere_engine.runtime()
+        import av
+        cohere_engine.runtime()
     else:
         raise SystemExit(main())

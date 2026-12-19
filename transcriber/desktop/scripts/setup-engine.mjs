@@ -42,6 +42,8 @@ function findPython() {
   );
 }
 
+if (process.platform === 'darwin' && process.arch !== 'arm64')
+  throw new Error('Straggler Transcriber requires Apple silicon and native ARM64 tools on macOS.');
 if (!existsSync(python)) run(findPython(), ['-m', 'venv', environment]);
 if (!existsSync(receipt) || readFileSync(receipt, 'utf8') !== digest) {
   run(python, [
@@ -57,7 +59,7 @@ if (!existsSync(receipt) || readFileSync(receipt, 'utf8') !== digest) {
     '-r',
     requirements,
   ]);
-  run(python, ['-c', 'import faster_whisper, numpy, PyInstaller']);
+  run(python, ['-c', 'import av, huggingface_hub, numpy, PyInstaller, torch, transformers']);
   writeFileSync(receipt, digest);
 }
 console.log('Internal Python engine ready. No models were downloaded.');
