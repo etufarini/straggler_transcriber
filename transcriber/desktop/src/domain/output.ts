@@ -22,6 +22,7 @@ export const qualities = Object.fromEntries(
 export interface Preferences {
   preset: Preset;
   language: Language;
+  history: boolean;
   automatic: boolean;
   location: keyof typeof locations;
   folder: string;
@@ -31,6 +32,7 @@ export interface Preferences {
 export const defaults: Preferences = {
   preset: 'Standard',
   language: 'it',
+  history: false,
   automatic: true,
   location: 'adjacent',
   folder: '',
@@ -46,6 +48,7 @@ export function readPreferences(raw: string | null): Preferences {
     !p ||
     !Object.hasOwn(presets, p.preset) ||
     !Object.hasOwn(languages, p.language) ||
+    (p.history !== undefined && typeof p.history !== 'boolean') ||
     typeof p.automatic !== 'boolean' ||
     !Object.hasOwn(names, p.naming) ||
     !Object.hasOwn(locations, p.location) ||
@@ -54,7 +57,7 @@ export function readPreferences(raw: string | null): Preferences {
     (p.location === 'custom' && !p.folder.startsWith('/'))
   )
     throw new Error('Invalid settings. Review Output before enabling automatic saving.');
-  return p;
+  return { ...p, history: p.history ?? false };
 }
 
 // Use the local start time and language, even if a save is retried much later.

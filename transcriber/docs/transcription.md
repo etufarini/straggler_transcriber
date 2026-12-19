@@ -80,6 +80,36 @@ destination explicitly. A saved result opens Save As with either shortcut.
 A write failure keeps the preview available. Restore access and select **Retry**
 or use **Save TXT** for another folder. Exports are atomic UTF-8 files.
 Cancelling a dialog leaves the result intact. Closing or replacing an unsaved
-result requires confirmation. There is no transcript history or crash recovery.
+result requires confirmation when neither a TXT nor an archive copy was saved.
+
+## Saved transcripts
+
+History is off by default. To keep future results, open **Settings → Storage**,
+enable **Keep transcript history** and select **Apply changes**. This works
+independently of automatic TXT saving. Existing TXT files are not imported.
+Only completed transcriptions are archived. Check for **Saved in Transcripts**
+before discarding a preview. If archiving fails, save a TXT while the preview
+is still open.
+
+Select **Transcripts** in the top bar. In compact windows, use the gear icon
+for Settings. **Back** returns to the current recording and preview.
+
+- Search titles, descriptions, tags and the full text. Select **Favorites** to
+  limit results to starred items. Sort by date or title.
+- Select a card to read the full text, copy it or expand **Recording details**.
+  The original media can be moved or removed. Duration reflects decoded audio
+  rounded to seconds, when available.
+- Select the title in the detail view or **More actions → Rename and edit**
+  on a card. Change the title, description, comma-separated tags or favorite
+  status. Select **Save changes** or press Escape to cancel. A description
+  replaces the excerpt on the card. The text and technical details are read-only.
+- Select **Export TXT** to choose a destination. The current title supplies the
+  suggested filename. Only transcript text is exported.
+- **Delete** requires confirmation and removes only the archive entry. Existing
+  exports and recordings are untouched. If this removes the only stored copy of
+  the current result, its preview becomes unsaved again.
+
+Turning history off stops new entries and keeps existing ones available.
+See [local data and privacy](models-and-data.md#transcript-archive).
 
 [Back to the guide](guide.md)

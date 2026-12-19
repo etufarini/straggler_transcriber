@@ -142,7 +142,10 @@ footer {
 header p {
   font-size: 13px;
 }
-.settings-button {
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
   margin-left: auto;
 }
 .field {
@@ -434,6 +437,13 @@ dialog .actions {
   margin-top: 22px;
 }
 @media (max-width: 720px) {
+  .settings-button {
+    width: 40px;
+    padding: 0;
+  }
+  .settings-button span {
+    display: none;
+  }
   .app-shell {
     padding: 20px;
   }
@@ -470,7 +480,7 @@ dialog .actions {
   header {
     flex-wrap: wrap;
   }
-  .settings-button {
+  .header-actions {
     margin-left: 0;
   }
 }

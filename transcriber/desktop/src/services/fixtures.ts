@@ -4,6 +4,7 @@
  * module is dynamically imported only in development and never used for inference.
  */
 import { presets } from '../domain/transcription';
+import type { ArchiveRequest, Entry } from '../domain/archive';
 import type { Configuration, Operation, Progress, Result } from '../domain/transcription';
 
 // Keep fake state per page so browser checks cannot use personal models or data.
@@ -15,6 +16,7 @@ export function createFixture(scenario: string) {
       'failure',
       'slow',
       'save-error',
+      'archive-error',
       'transfer',
       'unknown-size',
       'incomplete',
@@ -57,7 +59,7 @@ export function createFixture(scenario: string) {
       models[request.preset] = scenario !== 'incomplete';
       return { available: true };
     }
-    return { text: 'Example local transcription.\nSecond line.' };
+    return { duration: 65, text: 'Example local transcription.\nSecond line.' };
   }
 
   return {
@@ -74,6 +76,12 @@ export function createFixture(scenario: string) {
       return '/fixture/example.mp3';
     },
     perform,
+    // Simulate an unavailable archive independently of the TXT destination.
+    archive(request: ArchiveRequest) {
+      if (scenario === 'archive-error' && request.action === 'create')
+        throw new Error('Archive unavailable.');
+      return fixtureArchive(request);
+    },
     // The running fake promise rejects before another operation can begin.
     async cancel() {
       cancelled = true;
@@ -90,4 +98,46 @@ export function createFixture(scenario: string) {
       return { saved: path };
     },
   };
+}
+
+// Persist simulated entries across reloads only in development browser scenarios.
+function fixtureArchive(request: ArchiveRequest) {
+  const items: Entry[] = JSON.parse(localStorage.getItem('test-archive') ?? '[]');
+  if (request.action === 'list') {
+    const query = request.query.toLowerCase();
+    return {
+      items: items.filter(({ metadata, recording }) =>
+        [metadata.title, metadata.description, ...metadata.tags, recording.text].some((value) =>
+          value.toLowerCase().includes(query),
+        ),
+      ),
+      skipped: 0,
+    };
+  }
+  if (request.action === 'create') {
+    const { recording } = request;
+    const id = String(Date.now());
+    items.push({
+      id,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      recording,
+      model: presets[recording.preset].model,
+      metadata: {
+        title: recording.sourceName.slice(0, -4),
+        description: '',
+        tags: [],
+        favorite: false,
+      },
+    });
+    localStorage.setItem('test-archive', JSON.stringify(items));
+    return id;
+  }
+  const item = items.find((entry) => entry.id === request.id);
+  if (!item) throw new Error('Transcript unavailable.');
+  if (request.action === 'read') return item;
+  if (request.action === 'update') item.metadata = request.metadata;
+  else items.splice(items.indexOf(item), 1);
+  localStorage.setItem('test-archive', JSON.stringify(items));
+  return request.action === 'delete' ? null : item.id;
 }

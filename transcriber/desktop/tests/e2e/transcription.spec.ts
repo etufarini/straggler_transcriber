@@ -157,7 +157,9 @@ test('keyboard selection, narrow settings and model actions stay accessible', as
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(field).toHaveText('English');
-  await page.getByText('Settings', { exact: true }).click();
+  const settings = page.getByRole('button', { name: 'Settings', exact: true });
+  await expect(settings).toHaveAttribute('title', 'Settings');
+  await settings.click();
   await page.getByText('Models', { exact: true }).click();
   await page.getByText('Download model', { exact: true }).last().click();
   await expect(page.getByText('Available locally')).toBeVisible();

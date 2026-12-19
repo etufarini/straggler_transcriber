@@ -225,10 +225,32 @@ try {
         ),
       'native drop',
     );
+    await click('Settings');
+    await click('Storage');
+    await evaluate('document.querySelector("[role=switch]").click()');
+    await click('Apply changes');
     await click('Start transcription');
     await status('Transcription saved');
     const adjacent = media.slice(0, -4) + '.txt';
     assert.equal(await readFile(adjacent, 'utf8'), 'Native fixture transcription.\n');
+    await click('Transcripts');
+    await until(
+      () => evaluate('!!document.querySelector(".archive-open")'),
+      'archived transcription',
+    );
+    await evaluate('document.querySelector(".archive-open").click()');
+    await until(
+      () =>
+        evaluate(
+          'document.querySelector(".archive textarea")?.value === "Native fixture transcription."',
+        ),
+      'full archive text',
+    );
+    await click('Back');
+    await click('Settings');
+    await click('Storage');
+    await evaluate('document.querySelector("[role=switch]").click()');
+    await click('Apply changes');
     await click('Start transcription');
     await status('Transcription saved');
     assert.equal(

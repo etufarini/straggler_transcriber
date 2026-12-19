@@ -61,4 +61,14 @@ Rust syncs the temporary file in the destination directory and uses a
 no-clobber commit for numbered copies. Only a confirmed replacement may
 overwrite a file. Pending saves remain part of the window shutdown decision.
 
+## Local archive
+
+Rust checks the persisted opt-in before creating a record. Each entry has a
+native ID independent of its title. Creation uses a no-clobber commit. Edits
+replace only the four personal metadata fields and update time, using an atomic
+write. Search scans records locally and returns excerpts. Opening or exporting
+an item loads its full text by ID. Unreadable entries are counted and preserved.
+The worker reports duration in seconds from decoded sample count. It never
+reads or writes the archive.
+
 [Back to the guide](guide.md)

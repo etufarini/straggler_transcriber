@@ -71,6 +71,10 @@ The next native startup recompiles the removed files.
    copies. Use **Open TXT**, **Show in Finder** on macOS or **Show in Folder** on
    Linux. If automatic saving is off or fails, use **Save TXT**.
 
+To keep future results in the app, enable **Settings → Storage → Keep transcript
+history** before starting. Open [Transcripts](transcriber/docs/transcription.md#saved-transcripts)
+to find, rename or export a saved result. History is off by default.
+
 ## Models and hardware
 
 On Linux and Apple silicon, **Standard** uses Cohere Transcribe 2 Nano

@@ -8,6 +8,7 @@ import brandMark from '../assets/brand-mark.svg';
 import * as desktop from '../services/desktop';
 import { progressLabel, supportedInput } from '../domain/transcription';
 import type { Configuration, DownloadProgress, Language, Preset } from '../domain/transcription';
+import Archive from '../features/archive/Archive';
 import InputPanel from '../features/transcription/InputPanel';
 import ModelPanel from '../features/models/ModelPanel';
 import Confirmation from '../components/Confirmation';
@@ -32,13 +33,14 @@ export default function App() {
   const [language, setLanguage] = useState<Language>('it');
   const [preferences, setPreferences] = useState(defaults);
   const [documents, setDocuments] = useState('');
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const [settings, setSettings] = useState<Page | null>(null);
   const [result, setResult] = useState<Transcript | null>(null);
   const [download, setDownload] = useState<(DownloadProgress & { preset: Preset }) | null>(null);
   const [running, setRunning] = useState(false);
   const [time, setTime] = useState(() => new Date());
   const target = input ? destination(input, preferences, language, documents, time) : '';
-  const unsaved = result && !result.saved;
+  const unsaved = result && !result.saved && !result.archiveId;
   const shortcut = useRef<(manual: boolean) => void>(() => {});
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -135,7 +137,7 @@ export default function App() {
 
   // Selecting a new file preserves an unsaved result unless the user discards it.
   function select(path: string | null) {
-    if (active.current || decision || settings) return;
+    if (active.current || decision || settings || archiveOpen) return;
     if (path && !supportedInput(path)) {
       setError('Choose an MP3 or MP4 file.');
       return;
@@ -206,11 +208,27 @@ export default function App() {
         if (action === 'transcribe') {
           if (!result.text) throw new Error('The engine returned no transcription.');
           setRunning(false);
-          const completed = {
+          const completed: Transcript = {
             text: result.text,
             target: destination(input!, preferences, language, documents, started),
             automatic: false,
           };
+          if (preferences.history) {
+            try {
+              completed.archiveId = await desktop.archive({
+                action: 'create',
+                recording: {
+                  sourceName: input!.split('/').at(-1)!,
+                  language,
+                  preset: model,
+                  text: result.text,
+                  duration: result.duration,
+                },
+              });
+            } catch (failure) {
+              completed.archiveError = String(failure);
+            }
+          }
           setResult(completed);
           setPercent(100);
           setStatus('Transcription complete');
@@ -304,7 +322,7 @@ export default function App() {
 
   // Keep an outstanding native dialog or write inside the shutdown boundary.
   async function save(manual: boolean, item = result, replace?: string) {
-    if (!item || active.current || settings) return;
+    if (!item || active.current || settings || archiveOpen) return;
     active.current = true;
     setBusy(true);
     setError('');
@@ -319,6 +337,20 @@ export default function App() {
   shortcut.current = (manual) => {
     if (!decision && result) void save(manual || !!result.saved || !preferences.automatic);
   };
+
+  // Keep archive writes and export dialogs inside the same shutdown boundary as TXT saves.
+  async function archiveAction(action: () => Promise<void>) {
+    if (active.current) return;
+    active.current = true;
+    setBusy(true);
+    pending.current = action();
+    try {
+      await pending.current;
+    } finally {
+      active.current = false;
+      if (!closing.current) setBusy(false);
+    }
+  }
 
   // Native shutdown waits for the active invocation before destroying the window.
   async function finishClose() {
@@ -376,14 +408,25 @@ export default function App() {
           <p>Transcribe on your computer. Your recordings stay here.</p>
         </div>
         {!settings && (
-          <button
-            className="settings-button"
-            disabled={busy || !desktop.nativeAvailable}
-            onClick={() => setSettings('Transcription')}
-          >
-            <Icon name="settings" />
-            Settings
-          </button>
+          <div className="header-actions">
+            <button
+              disabled={busy || !desktop.nativeAvailable}
+              onClick={() => setArchiveOpen(!archiveOpen)}
+            >
+              <Icon name={archiveOpen ? 'back' : 'transcripts'} />
+              {archiveOpen ? 'Back' : 'Transcripts'}
+            </button>
+            <button
+              className="settings-button"
+              title="Settings"
+              aria-label="Settings"
+              disabled={busy || !desktop.nativeAvailable}
+              onClick={() => setSettings('Transcription')}
+            >
+              <Icon name="settings" />
+              <span>Settings</span>
+            </button>
+          </div>
         )}
       </header>
       {desktop.simulated && (
@@ -410,6 +453,18 @@ export default function App() {
           onDownload={(model) => void run('download', model)}
           report={report}
         />
+      ) : archiveOpen ? (
+        <Archive
+          enabled={preferences.history}
+          busy={busy}
+          run={archiveAction}
+          onStorage={() => setSettings('Storage')}
+          onDelete={(id) =>
+            setResult((current) =>
+              current?.archiveId === id ? { ...current, archiveId: undefined } : current,
+            )
+          }
+        />
       ) : (
         <>
           <InputPanel
@@ -435,6 +490,7 @@ export default function App() {
               <div>
                 <strong>
                   {preferences.automatic ? 'Save automatically' : 'Save manually'} · TXT
+                  {preferences.history && ' · Keep in Transcripts'}
                 </strong>
                 <p className="file-path">{target}</p>
               </div>
@@ -445,7 +501,7 @@ export default function App() {
           )}
         </>
       )}
-      {error && (
+      {error && (!archiveOpen || settings) && (
         <section className="error" role="alert">
           <strong>Couldn’t complete the action</strong>
           <p>{error}</p>
@@ -459,18 +515,16 @@ export default function App() {
           </button>
         </section>
       )}
-      {!settings && (
+      {!settings && !archiveOpen && (
         <div className="actions primary-actions">
-          {!settings && (
-            <button
-              className="primary"
-              disabled={busy || !input || !config?.models[preset]}
-              onClick={start}
-            >
-              <Icon name="play" />
-              Start transcription
-            </button>
-          )}
+          <button
+            className="primary"
+            disabled={busy || !input || !config?.models[preset]}
+            onClick={start}
+          >
+            <Icon name="play" />
+            Start transcription
+          </button>
           {running && !download && (
             <button className="danger" disabled={stopping} onClick={() => void stop()}>
               <Icon name="stop" />
@@ -481,7 +535,7 @@ export default function App() {
       )}
       <section
         className="progress-area"
-        hidden={!!download}
+        hidden={!!download || (archiveOpen && !settings)}
         aria-label="Operation progress"
         aria-busy={busy}
       >
@@ -490,7 +544,7 @@ export default function App() {
           <progress aria-label="Transcription progress" max="100" value={percent ?? undefined} />
         )}
       </section>
-      {!settings && result && (
+      {!settings && !archiveOpen && result && (
         <div ref={resultRef}>
           <ResultPanel
             key={time.getTime()}

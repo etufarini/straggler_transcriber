@@ -15,7 +15,7 @@ from pathlib import Path
 import sys
 
 import cohere_engine
-from transcription_core import decode_audio_for_transcription
+from transcription_core import AUDIO_SAMPLE_RATE, decode_audio_for_transcription
 
 PRESETS = json.loads(Path(__file__).with_name("presets.json").read_text(encoding="utf-8"))
 
@@ -79,7 +79,7 @@ def execute(request: dict, output) -> dict:
                                     lambda value: report("transcribing", value))
     if not text:
         raise RuntimeError("No speech was transcribed from this file.")
-    return {"text": text}
+    return {"text": text, "duration": round(len(audio) / AUDIO_SAMPLE_RATE)}
 
 
 # Keep import noise away from stdout and convert failures to a single terminal event.

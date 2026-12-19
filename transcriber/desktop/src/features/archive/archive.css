@@ -1,0 +1,117 @@
+/*
+ * archive.css
+ * Reserve space for actions and let long user labels wrap inside the card.
+ */
+.archive {
+  overflow-wrap: anywhere;
+}
+.archive-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 155px;
+  gap: 12px;
+  align-items: end;
+  margin: 8px 0 20px;
+}
+.archive-filters input,
+.archive-editor input:not([type='checkbox']),
+.archive-editor textarea {
+  font: inherit;
+  color: inherit;
+  background: #0d1534;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.archive-editor {
+  display: grid;
+  gap: 12px;
+}
+.archive-editor label {
+  font-size: 13px;
+}
+.archive-editor .actions {
+  margin-top: 4px;
+}
+.archive-card {
+  margin: 12px 0;
+  padding: 16px;
+  background: #101936eb;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.archive-card:focus-within,
+.archive-card:hover {
+  border-color: #7196ff;
+}
+.archive-card .line {
+  align-items: flex-start;
+}
+.archive .archive-open,
+.archive .archive-open:hover {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  display: grid;
+  gap: 5px;
+  justify-content: stretch;
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 13px;
+}
+.archive-open strong {
+  font-size: 16px;
+  color: var(--text);
+}
+.excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.archive .archive-tags {
+  color: var(--cyan);
+}
+.archive .archive-title,
+.archive .archive-title:hover {
+  background: transparent;
+  border: 0;
+  text-align: left;
+  word-break: break-word;
+  padding: 0;
+}
+.archive-title svg {
+  flex: none;
+  color: var(--cyan);
+}
+.archive-buttons {
+  display: flex;
+  gap: 8px;
+}
+.archive-buttons button {
+  padding: 8px 10px;
+}
+.archive [aria-pressed='true'] svg {
+  fill: #ffdc91;
+  color: #ffdc91;
+}
+.archive-card .actions {
+  margin-top: 14px;
+}
+.archive summary {
+  cursor: pointer;
+  color: #9cbcff;
+  margin: 12px 0;
+}
+.archive summary:focus-visible {
+  outline: 3px solid #9db4ff;
+}
+.archive .result textarea {
+  height: clamp(170px, 35vh, 450px);
+}
+.archive .result .line {
+  flex-wrap: wrap;
+}

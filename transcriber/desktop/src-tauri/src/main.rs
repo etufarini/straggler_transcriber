@@ -93,6 +93,36 @@ fn preference_directory(app: &tauri::AppHandle) -> Result<PathBuf> {
     app.path().app_config_dir().map_err(|e| e.to_string())
 }
 
+// Resolve storage outside the renderer and isolate automated runs from personal data.
+#[tauri::command]
+async fn archive(
+    app: tauri::AppHandle,
+    request: transcriber::archive::Command,
+) -> Result<serde_json::Value> {
+    if matches!(request, transcriber::archive::Command::Create { .. }) {
+        let settings = preferences(app.clone(), None)?.unwrap_or_default();
+        let enabled = serde_json::from_str::<serde_json::Value>(&settings)
+            .is_ok_and(|value| value["history"] == true);
+        if !enabled {
+            return Err("Transcript history is off.".into());
+        }
+    }
+    let directory = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("transcripts");
+    #[cfg(all(feature = "native-tests", debug_assertions))]
+    let directory = if let Some(home) = std::env::var_os("TRANSCRIBER_TEST_CACHE") {
+        PathBuf::from(home).with_file_name("test-transcripts")
+    } else {
+        directory
+    };
+    tauri::async_runtime::spawn_blocking(move || transcriber::archive::execute(&directory, request))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 // Resolve the OS Documents directory only when explicitly selected.
 #[tauri::command]
 fn documents_folder(app: tauri::AppHandle) -> Result<PathBuf> {
@@ -343,6 +373,7 @@ fn main() {
             cancel_operation,
             shutdown,
             preferences,
+            archive,
             documents_folder,
             project_page,
             open_export,

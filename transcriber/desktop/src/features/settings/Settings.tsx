@@ -177,13 +177,26 @@ export default function Settings({
           })}
         {page === 'Storage' && (
           <>
+            <label className="toggle">
+              Keep transcript history
+              <input
+                type="checkbox"
+                role="switch"
+                checked={draft.history}
+                onChange={(event) => setDraft({ ...draft, history: event.target.checked })}
+              />
+            </label>
+            <p>
+              Save future transcripts and recording names on this device. Turning this off keeps
+              existing entries. Manage them in Transcripts.
+            </p>
             <h3>Model cache</h3>
             <p>{config?.cacheDir ?? 'Unavailable'}</p>
             <button disabled={!config} onClick={() => void desktop.openModelFolder().catch(report)}>
               <Icon name="folder" />
               Open model folder
             </button>
-            <p>Use Output to choose where to save TXT files. No transcript history is stored.</p>
+            <p>Use Output to choose where to save TXT files.</p>
           </>
         )}
         {page === 'About' && (

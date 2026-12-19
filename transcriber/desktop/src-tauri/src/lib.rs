@@ -3,6 +3,7 @@
  * Validate requests and own one short-lived Python worker at a time. Cancellation
  * retains the child until reaping; terminal protocol output alone never frees it.
  */
+pub mod archive;
 pub mod files;
 mod process;
 

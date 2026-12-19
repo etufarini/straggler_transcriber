@@ -17,8 +17,11 @@ Cohere Transcribe 2 and direct PyAV decoding. Target Linux x86-64/ARM64 and
 macOS Apple silicon with Tauri 2, React and TypeScript. Preserve
 the Standard and High Accuracy presets, Italian/English selection, explicit model downloads,
 progress, cancellation and TXT exports. Python runs only as an internal worker.
-Do not introduce cloud transcription, a persistent server, history or queues
-without an approved scope. Comments, UI messages and documentation are in English.
+Do not introduce cloud transcription, a persistent server or queues
+without an approved scope. Local transcript history is opt-in. Keep it separate
+from TXT exports and preferences. Store no media or source paths. Only title,
+description, tags and favorite are editable. Confirm deletion and preserve exports.
+Comments, UI messages and documentation are in English.
 Development and required checks need no GPU, model weights or inference service.
 Real inference and hardware checks are separate integration diagnostics.
 

@@ -8,6 +8,7 @@ import { open, save } from '@tauri-apps/plugin-dialog';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { listen } from '@tauri-apps/api/event';
+import type { ArchiveRequest, Entry, Listing } from '../domain/archive';
 import type { Configuration, Operation, Progress, Result } from '../domain/transcription';
 
 const scenario = import.meta.env.DEV ? new URLSearchParams(location.search).get('scenario') : null;
@@ -165,4 +166,17 @@ export async function copyText(text: string) {
 // Open only one of the two fixed project links in the system browser.
 export async function projectPage(guide: boolean) {
   if (!fixture) await invoke('project_page', { guide });
+}
+
+// Keep native archive paths and persistent records outside the WebView.
+export async function archive(request: ArchiveRequest & { action: 'list' }): Promise<Listing>;
+export async function archive(request: ArchiveRequest & { action: 'read' }): Promise<Entry>;
+export async function archive(
+  request: ArchiveRequest & { action: 'create' | 'update' },
+): Promise<string>;
+export async function archive(request: ArchiveRequest & { action: 'delete' }): Promise<null>;
+export async function archive(request: ArchiveRequest): Promise<Listing | Entry | string | null> {
+  requireNative();
+  if (fixture) return (await fixture).archive(request);
+  return invoke('archive', { request });
 }

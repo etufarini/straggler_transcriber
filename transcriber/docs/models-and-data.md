@@ -28,4 +28,14 @@ under the platform configuration directory for
 `$XDG_CONFIG_HOME` or `~/.config` on Linux). This file contains no transcript
 history. [Review the model mapping and memory estimates](transcription.md).
 
+## Transcript archive
+
+Optional history stores one plain JSON file per result under `transcripts/`
+in the application data directory listed above, separate from the model cache.
+The archive contains transcript text, recording filename, duration when available,
+language, quality, model, timestamps and personal labels. It contains no recording
+media or source directory. The archive is local and is not encrypted by the app.
+Consider who can access device backups and your user account before enabling it.
+Back up the directory if needed. Deleting an entry cannot remove external copies.
+
 [Back to the guide](guide.md)

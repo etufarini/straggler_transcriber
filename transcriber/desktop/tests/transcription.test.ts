@@ -46,3 +46,9 @@ it('uses local time and never changes the input extension inside folders', () =>
     readPreferences(JSON.stringify({ ...defaults, location: 'custom', folder: 'relative' })),
   ).toThrow();
 });
+
+it('keeps archive retention off for older preferences and rejects ambiguous consent', () => {
+  expect(readPreferences(null).history).toBe(false);
+  expect(readPreferences(JSON.stringify({ ...defaults, history: undefined })).history).toBe(false);
+  expect(() => readPreferences(JSON.stringify({ ...defaults, history: 'false' }))).toThrow();
+});

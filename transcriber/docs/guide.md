@@ -19,7 +19,7 @@ no Tauri release is currently advertised.
 
 ## Transcribe and save
 
-[Choose a recording and model](transcription.md) · [Find the TXT](transcription.md#find-the-txt) · [Output settings](transcription.md#configure-output)
+[Choose a recording and model](transcription.md) · [Find the TXT](transcription.md#find-the-txt) · [Output settings](transcription.md#configure-output) · [Saved transcripts](transcription.md#saved-transcripts)
 
 ## Models, data and privacy
 

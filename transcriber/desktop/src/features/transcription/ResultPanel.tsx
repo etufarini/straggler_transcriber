@@ -10,6 +10,8 @@ export interface Transcript {
   text: string;
   target: string;
   saved?: string;
+  archiveId?: string;
+  archiveError?: string;
   automatic: boolean;
   failed?: boolean;
 }
@@ -48,6 +50,10 @@ export default function ResultPanel({
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
+      {result.archiveId && <p className="available">Saved in Transcripts</p>}
+      {result.archiveError && (
+        <p role="alert">Could not save in Transcripts. {result.archiveError}</p>
+      )}
       {path ? (
         <>
           <p className="available">
@@ -60,8 +66,10 @@ export default function ResultPanel({
           {busy
             ? 'Saving…'
             : result.failed
-              ? 'Could not save your transcription. Your text is still available.'
-              : 'Unsaved transcription'}
+              ? 'Could not save the TXT. Your text is still available.'
+              : result.archiveId
+                ? 'No TXT exported'
+                : 'Unsaved transcription'}
         </p>
       )}
       <div className="actions">

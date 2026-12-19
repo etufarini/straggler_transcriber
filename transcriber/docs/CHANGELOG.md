@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Optional local transcript history supports search, sorting, editable titles,
+  descriptions, tags, favorites and later TXT export. Enable it in Settings → Storage.
+
 - Desktop transcription now uses only Cohere Transcribe 2 on Linux and
   Apple silicon. The Python CLI and Intel Mac targets have been removed.
 - The model panel displays download progress, network speed and estimated

@@ -231,9 +231,12 @@ fn validate_result(request: &Value, message: &Value) -> Result<()> {
                     .all(|name| message["models"][name].is_boolean())
             }),
         Some("download") => message["available"] == true,
-        Some("transcribe") => message["text"]
-            .as_str()
-            .is_some_and(|text| !text.trim().is_empty()),
+        Some("transcribe") => {
+            message["text"]
+                .as_str()
+                .is_some_and(|text| !text.trim().is_empty())
+                && message.get("duration").is_none_or(Value::is_u64)
+        }
         _ => false,
     };
     if valid {

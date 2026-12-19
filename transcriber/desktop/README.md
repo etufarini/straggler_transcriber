@@ -65,7 +65,7 @@ focus checks. All ordinary checks need no models, GPU or inference service.
 | `frontend` | Format, lint, TypeScript/build and frontend unit tests |
 | `runtime` | Python engine tests, rustfmt, denied Clippy warnings and Rust integration tests |
 | `browser` | WebKit renderer interactions with labelled fake services |
-| `native` | Native Clippy and the actual window, IPC, exports and owned child cleanup |
+| `native` | Native Clippy and the actual window, IPC, isolated transcript history, exports and owned child cleanup |
 | `packaging` | Build/import the real frozen worker outside the source tree |
 | `all` | Common, frontend, runtime, browser and native checks |
 
@@ -117,6 +117,7 @@ http://127.0.0.1:1420/?scenario=incomplete
 http://127.0.0.1:1420/?scenario=slow
 http://127.0.0.1:1420/?scenario=failure
 http://127.0.0.1:1420/?scenario=save-error
+http://127.0.0.1:1420/?scenario=archive-error
 ```
 
 All are labelled simulations. They do not prove inference quality or native
