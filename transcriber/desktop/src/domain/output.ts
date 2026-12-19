@@ -2,7 +2,7 @@
  * output.ts
  * Keep output choices independent from the current recording and result.
  */
-import { outputName, presets, type Language, type Preset } from './transcription';
+import { languages, outputName, presets, type Language, type Preset } from './transcription';
 export const locations = {
   adjacent: 'Same folder as the recording',
   documents: 'Documents / Straggler Transcriber',
@@ -15,7 +15,7 @@ export const names = {
   date: 'Include date and time',
 };
 export const collisions = { number: 'Keep both files', ask: 'Ask before replacing' };
-export const languages = { it: 'Italian', en: 'English' };
+export { languages };
 export const qualities = Object.fromEntries(
   Object.keys(presets).map((name) => [name, name]),
 ) as Record<Preset, string>;
@@ -31,7 +31,7 @@ export interface Preferences {
 }
 export const defaults: Preferences = {
   preset: 'Standard',
-  language: 'it',
+  language: 'auto',
   history: false,
   automatic: true,
   location: 'adjacent',

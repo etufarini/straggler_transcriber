@@ -45,8 +45,7 @@ def validate_request(request: object) -> dict:
             raise ValueError("The input must be an absolute media path.")
         if Path(media).suffix.lower() not in (".mp3", ".mp4") or not Path(media).is_file():
             raise ValueError("Choose an existing MP3 or MP4 file.")
-        if request.get("language") not in ("it", "en"):
-            raise ValueError("Choose Italian or English.")
+        cohere_engine.validate_language(request.get("language"))
     return request
 
 

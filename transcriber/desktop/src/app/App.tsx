@@ -30,7 +30,7 @@ export default function App() {
   const [config, setConfig] = useState<Configuration | null>(null);
   const [input, setInput] = useState<string | null>(null);
   const [preset, setPreset] = useState<Preset>('Standard');
-  const [language, setLanguage] = useState<Language>('it');
+  const [language, setLanguage] = useState<Language>(defaults.language);
   const [preferences, setPreferences] = useState(defaults);
   const [documents, setDocuments] = useState('');
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -42,6 +42,7 @@ export default function App() {
   const target = input ? destination(input, preferences, language, documents, time) : '';
   const unsaved = result && !result.saved && !result.archiveId;
   const shortcut = useRef<(manual: boolean) => void>(() => {});
+  const progressRef = useRef<HTMLElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   // Load the localized destination before committing a preference change.
@@ -67,6 +68,12 @@ export default function App() {
   const closing = useRef(false);
   const selectRef = useRef<(path: string) => void>(() => {});
   const closeRef = useRef<() => void>(() => {});
+
+  // Reveal Stop and the progress track once, without following subsequent updates.
+  const transcribing = running && !download;
+  useEffect(() => {
+    if (transcribing) progressRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [transcribing]);
 
   // Reveal the completed text even on a short window.
   useEffect(() => {
@@ -525,7 +532,7 @@ export default function App() {
             <Icon name="play" />
             Start transcription
           </button>
-          {running && !download && (
+          {transcribing && (
             <button className="danger" disabled={stopping} onClick={() => void stop()}>
               <Icon name="stop" />
               {stopping ? 'Stopping…' : 'Stop'}
@@ -534,7 +541,8 @@ export default function App() {
         </div>
       )}
       <section
-        className="progress-area"
+        ref={progressRef}
+        className={transcribing ? 'progress-area active' : 'progress-area'}
         hidden={!!download || (archiveOpen && !settings)}
         aria-label="Operation progress"
         aria-busy={busy}

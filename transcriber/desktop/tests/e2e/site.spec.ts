@@ -3,12 +3,18 @@
  * Load Pages directly from a nested path to catch missing or root-relative assets.
  */
 import { expect, test } from '@playwright/test';
+import languages from '../../../engine/languages.json' with { type: 'json' };
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 test('the static landing page works offline at phone and desktop widths', async ({ page }) => {
   await page.goto(pathToFileURL(resolve('../site/index.html')).href);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Local transcription.');
+  await expect(page.getByText('Delete several at once')).toBeVisible();
+  await page.getByText('All 14 languages').click();
+  for (const [code, name] of Object.entries(languages)) {
+    if (code !== 'auto') await expect(page.locator('.language-list')).toContainText(name);
+  }
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

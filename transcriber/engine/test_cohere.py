@@ -67,6 +67,32 @@ class CohereTests(unittest.TestCase):
                 self.assertEqual(infer.call_args.args[2], "en")
                 self.assertEqual(json.loads(output.getvalue())["id"], 8)
 
+    # Verify all configured codes against the installed processor without fetching a snapshot.
+    def test_language_prompts(self):
+        from transformers.models.cohere_asr_v2.processing_cohere_asr_v2 import LANGUAGES
+
+        self.assertEqual(set(cohere.LANGUAGES), LANGUAGES | {"auto"})
+        _, _, _, extractor = cohere.runtime()
+        processor = Mock()
+        processor.feature_extractor = extractor()
+        processor.apply_transcription_request.return_value = {"audio_chunk_index": [(0, None)]}
+        processor.decode.return_value = ["example"]
+        with tempfile.TemporaryDirectory() as root, patch.object(cohere, "load_model", return_value=(processor, Mock())):
+            media = Path(root) / "language test.mp4"
+            media.touch()
+            request = dict(version=1, id=1, cacheDir=root, input=str(media),
+                           action="transcribe", preset="Standard")
+            for code in cohere.LANGUAGES:
+                with self.subTest(language=code):
+                    worker.validate_request(dict(request, language=code))
+                    cohere.transcribe(np.ones(16000, dtype=np.float32), media, code, None, None)
+                    prompt = processor.apply_transcription_request.call_args.kwargs
+                    self.assertEqual(prompt["language"], None if code == "auto" else code)
+                    self.assertEqual(prompt["transcript_mode"], "verbatim")
+            for invalid in [None, "invalid", "", ["it"]]:
+                with self.assertRaises(ValueError):
+                    worker.validate_request(dict(request, language=invalid))
+
     # Real torch tensors exercise one-at-a-time generation and silent chunks.
     def test_chunk_progress_and_cancellation(self):
         torch, _, _, extractor = cohere.runtime()

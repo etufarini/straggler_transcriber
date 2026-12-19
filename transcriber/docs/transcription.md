@@ -1,13 +1,31 @@
 # Transcribe and save
 
 Choose or drop an MP3/MP4 file. Uppercase extensions are accepted. The application
-handles one file and one operation at a time. Select Italian or English and a
+handles one file and one operation at a time. Choose **Language** and a
 preset under **Transcription quality**.
 
 | Preset | Model | Decoding mode |
 | --- | --- | --- |
 | Standard (default) | `cohere-transcribe-2.0-nano` | verbatim |
 | High Accuracy | `cohere-transcribe-2.0` | verbatim |
+
+## Language
+
+Both presets support Arabic, Chinese (Mandarin), Dutch, English, French, German,
+Greek, Italian, Japanese, Korean, Polish, Portuguese, Spanish and Vietnamese.
+**Auto-detect** is the default on first launch. Existing language preferences
+are preserved. Use **Settings → Transcription** to change the default.
+Open **Language** and type the first letters of a name, then press Enter.
+Home and End jump to the first and last choices. Escape cancels the selection.
+
+Choose **Auto-detect** if you are unsure of the language. Cohere infers it
+locally for each audio chunk. No additional model is required. The worker does
+not report a detected language, so the archive and optional TXT filename
+suffix show **Auto-detect**. For a known language, select it explicitly to
+use the same prompt throughout the recording. This setting controls speech
+recognition and does not translate the transcript.
+
+## Processing
 
 Both Cohere models use the CPU and retain spoken repetitions and fillers.
 Standard needs about 870 MiB of weights. High Accuracy needs about 4 GiB
@@ -108,6 +126,13 @@ for Settings. **Back** returns to the current recording and preview.
 - **Delete** requires confirmation and removes only the archive entry. Existing
   exports and recordings are untouched. If this removes the only stored copy of
   the current result, its preview becomes unsaved again.
+
+To remove several entries, check their boxes or choose **Select all**.
+With search or Favorites active, **Select all results** includes only matching
+entries. Changing the search or Favorites filter clears the selection. Sorting
+keeps it. Review the count and choose **Delete selected**. Cancel to keep
+everything or confirm once. If some deletions fail, review the error and retry
+the remaining selected entries. Recordings and exported TXT files are kept.
 
 Turning history off stops new entries and keeps existing ones available.
 See [local data and privacy](models-and-data.md#transcript-archive).

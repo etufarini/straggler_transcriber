@@ -152,10 +152,15 @@ test('keyboard selection, narrow settings and model actions stay accessible', as
   await page.goto('/?scenario=missing');
   const field = page.getByRole('combobox', { name: 'Language' });
   await expect(field).toBeEnabled();
+  await expect(field).toHaveText('Auto-detect');
   await field.focus();
+  await field.press('i');
+  await expect(field).toHaveText('Italian');
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
+  await expect(field).toHaveText('Japanese');
+  await field.press('e');
   await expect(field).toHaveText('English');
   const settings = page.getByRole('button', { name: 'Settings', exact: true });
   await expect(settings).toHaveAttribute('title', 'Settings');
@@ -214,4 +219,64 @@ test('a failed post-download inspection never announces a ready model', async ({
   await expect(page.getByRole('status')).toHaveText('Operation failed');
   await expect(page.getByText('Start transcription')).toBeDisabled();
   await expect(page.getByRole('progressbar')).toHaveCount(0);
+});
+
+test('language selection scrolls at minimum size and retains Auto-detect in history', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 680, height: 600 });
+  await page.goto('/?scenario=ready');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const language = page.getByRole('combobox', { name: 'Language' });
+  await expect(language).toHaveText('Auto-detect');
+  await language.click();
+  await expect(page.getByRole('option')).toHaveCount(15);
+  await language.press('End');
+  await expect(page.getByRole('option', { name: 'Vietnamese' })).toBeInViewport({ ratio: 1 });
+  await language.press('Home');
+  await expect(page.getByRole('option', { name: 'Auto-detect' })).toBeInViewport({ ratio: 1 });
+  await language.press('Enter');
+  await page.getByText('Storage', { exact: true }).click();
+  await page.getByRole('switch').check();
+  await page.getByText('Apply changes').click();
+  await expect(language).toHaveText('Auto-detect');
+  await page.reload();
+  await expect(language).toHaveText('Auto-detect');
+  await language.click();
+  await language.pressSequentially('gr');
+  await language.press('Enter');
+  await expect(language).toHaveText('Greek');
+  await language.click();
+  await language.press('Home');
+  await language.press('Enter');
+  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Start transcription').click();
+  await expect(page.getByText('Saved in Transcripts')).toBeVisible();
+  await page.getByText('Transcripts', { exact: true }).click();
+  await expect(page.getByRole('article')).toContainText('Auto-detect');
+});
+
+test('compact progress bars keep space below the track and cancellation in view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 680, height: 600 });
+  for (const scenario of ['slow', 'transfer']) {
+    await page.goto('/?scenario=' + scenario);
+    if (scenario === 'slow') await page.getByText('Choose MP3/MP4 file').click();
+    await page
+      .getByText(scenario === 'slow' ? 'Start transcription' : 'Download model', { exact: true })
+      .click();
+    const bar = page.getByRole('progressbar');
+    await expect(bar).toBeInViewport({ ratio: 1 });
+    expect(
+      await bar.evaluate((element) => innerHeight - element.getBoundingClientRect().bottom),
+    ).toBeGreaterThanOrEqual(20);
+    const cancel = page.getByRole('button', {
+      name: scenario === 'slow' ? 'Stop' : 'Cancel',
+      exact: true,
+    });
+    await expect(cancel).toBeInViewport({ ratio: 1 });
+    await cancel.click();
+    await expect(page.getByRole('status')).toHaveText('Operation cancelled');
+  }
 });

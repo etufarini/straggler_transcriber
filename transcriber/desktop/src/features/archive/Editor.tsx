@@ -81,11 +81,12 @@ export default function Editor({
         <h2 id="edit-title">Edit transcript details</h2>
         <label>
           Title
-          <input required value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input dir="auto" required value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
         <label>
           Description
           <textarea
+            dir="auto"
             rows={3}
             maxLength={1000}
             value={description}
@@ -94,7 +95,7 @@ export default function Editor({
         </label>
         <label>
           Tags (comma-separated)
-          <input value={tags} onChange={(e) => setTags(e.target.value)} />
+          <input dir="auto" value={tags} onChange={(e) => setTags(e.target.value)} />
         </label>
         <label className="toggle">
           Favorite

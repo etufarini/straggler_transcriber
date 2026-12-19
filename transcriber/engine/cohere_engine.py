@@ -9,6 +9,15 @@ import json
 from pathlib import Path
 from download_progress import download_snapshot
 
+LANGUAGES = json.loads(Path(__file__).with_name("languages.json").read_text(encoding="utf-8"))
+
+
+# Keep the wire code explicit so a missing language never enables detection.
+def validate_language(language):
+    if not isinstance(language, str) or language not in LANGUAGES:
+        raise ValueError("Choose a supported transcription language.")
+
+
 # Pin the revision and exact weight size together for each independent cache entry.
 MODELS = {
     "cohere-transcribe-2.0-nano": ("d99838e261282b5198596c33d7a106ca66230ff0", 912147414),
@@ -85,8 +94,8 @@ def load_model(snapshot: Path):
 
 # Keep the processor's quiet boundaries without batching an entire recording in RAM.
 def transcribe(audio, snapshot: Path, language: str, cancel_check, progress_callback) -> str:
-    if language not in ("it", "en"):
-        raise ValueError("Choose Italian or English.")
+    validate_language(language)
+    prompt_language = None if language == "auto" else language
     if cancel_check and cancel_check():
         raise InterruptedError("Transcription cancelled.")
     if not audio.size:
@@ -108,7 +117,7 @@ def transcribe(audio, snapshot: Path, language: str, cancel_check, progress_call
                 raise InterruptedError("Transcription cancelled.")
             if chunk.any():
                 inputs = processor.apply_transcription_request(
-                    chunk.numpy(), language=language, transcript_mode="verbatim", return_tensors="pt"
+                    chunk.numpy(), language=prompt_language, transcript_mode="verbatim", return_tensors="pt"
                 )
                 output = model.generate(**inputs, do_sample=False)
                 text = processor.decode(

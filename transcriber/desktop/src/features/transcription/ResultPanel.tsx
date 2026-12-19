@@ -98,7 +98,7 @@ export default function ResultPanel({
           {path ? 'Save as…' : 'Save TXT'}
         </button>
       </div>
-      <textarea readOnly aria-label="Transcription preview" value={result.text} />
+      <textarea dir="auto" readOnly aria-label="Transcription preview" value={result.text} />
       <button disabled={busy} onClick={reset}>
         New transcription
       </button>

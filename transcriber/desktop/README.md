@@ -90,8 +90,9 @@ and actual transcription remain platform/integration checks.
 
 ## Worker and fixture contracts
 
-`engine/presets.json` is the preset source for Python, native validation and frontend
-fixtures. The worker reads one JSON line from stdin, limited to 64 KiB. It emits
+`engine/presets.json` and `engine/languages.json` define the preset and language
+choices used by Python, native validation and the frontend. The frozen engine
+includes both files. The worker reads one JSON line from stdin, limited to 64 KiB. It emits
 version 1 JSON lines with operation `id` and `event` (`progress`, `result`, `error`).
 Messages are limited to 32 MiB. Stdout is protocol-only; stderr is bounded native
 diagnostics. A valid terminal message and a successful process exit are both

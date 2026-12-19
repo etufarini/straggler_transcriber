@@ -94,3 +94,117 @@ test('deleting the only stored copy restores the unsaved preview guard', async (
   await page.getByText('New transcription').click();
   await expect(page.getByRole('dialog')).toContainText('Replace the unsaved transcription?');
 });
+
+test('archive follows Arabic text direction and segments unspaced Japanese words', async ({
+  page,
+}) => {
+  await page.goto('/?scenario=ready');
+  await enable(page);
+  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Start transcription').click();
+  await expect(page.getByText('Saved in Transcripts')).toBeVisible();
+  await page.evaluate(() => {
+    const [entry] = JSON.parse(localStorage.getItem('test-archive')!);
+    const items = [
+      ['ar', 'مرحبا بالعالم'],
+      ['ja', '今日は晴れです'],
+    ].map(([language, text]) => ({
+      ...entry,
+      id: language,
+      metadata: { ...entry.metadata, title: language },
+      recording: { ...entry.recording, language, text },
+    }));
+    localStorage.setItem('test-archive', JSON.stringify(items));
+  });
+  await page.getByText('Transcripts', { exact: true }).click();
+  await page.getByText('ar', { exact: true }).click();
+  await expect(page.getByLabel('Saved transcript', { exact: true })).toHaveCSS('direction', 'rtl');
+  await page.getByText('← Transcripts', { exact: true }).click();
+  await page.getByText('ja', { exact: true }).click();
+  await expect(page.getByText(/Japanese · [2-9] words/)).toBeVisible();
+});
+
+// Give the archive three distinct IDs so sorting and filtering can change row positions.
+async function openSelection(page: Page) {
+  await page.setViewportSize({ width: 680, height: 600 });
+  await page.goto('/?scenario=ready');
+  await page.evaluate(() => {
+    const items = ['Meeting A', 'Meeting B', 'Interview'].map((title, index) => ({
+      id: String(index),
+      createdAt: index,
+      updatedAt: index,
+      model: 'fixture',
+      metadata: { title, description: '', favorite: index === 0, tags: [] },
+      recording: {
+        sourceName: title + '.mp3',
+        language: 'auto',
+        text: 'Example text',
+        preset: 'Standard',
+      },
+    }));
+    localStorage.setItem('test-archive', JSON.stringify(items));
+  });
+  await page.getByText('Transcripts', { exact: true }).click();
+  await expect(page.getByRole('article')).toHaveCount(3);
+}
+
+test('bulk deletion requires confirmation and only affects matching selections', async ({
+  page,
+}) => {
+  await openSelection(page);
+  const all = page.getByRole('checkbox', { name: /Select all/ });
+  await page.getByLabel('Select Interview').press('Space');
+  await expect(all).toHaveJSProperty('indeterminate', true);
+  await page.getByText('Favorites').click();
+  await expect(page.getByText('0 selected')).toBeVisible();
+  await page.getByText('Favorites').click();
+  await all.check();
+  await expect(page.getByText('3 selected')).toBeVisible();
+  await page.getByText('Clear selection').click();
+  await expect(all).not.toBeChecked();
+  await page.getByLabel('Select Interview').check();
+  await page.getByRole('searchbox').fill('Meeting');
+  await expect(page.getByRole('article')).toHaveCount(2);
+  await expect(page.getByText('0 selected')).toBeVisible();
+  await all.check();
+  await expect(page.getByText('2 selected')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(680);
+  await page.getByText('Delete selected').click();
+  await expect(page.getByRole('dialog')).toContainText('2 selected transcripts');
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('2 selected')).toBeVisible();
+  await page.getByText('Delete selected').click();
+  await page.getByRole('button', { name: 'Delete 2 transcripts' }).click();
+  await expect(page.getByText('Deleted 2 transcripts.')).toBeVisible();
+  await page.getByRole('searchbox').clear();
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await expect(page.getByRole('article', { name: 'Interview' })).toBeVisible();
+});
+
+test('partial deletion preserves failed entries for retry', async ({ page }) => {
+  await openSelection(page);
+  await page.getByLabel('Select Meeting A').check();
+  await page.getByLabel('Select Meeting B').check();
+  await page.getByRole('combobox', { name: 'Sort by' }).click();
+  await page.getByRole('option', { name: 'Title A–Z' }).click();
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'test-archive') {
+        Storage.prototype.setItem = write;
+        throw new Error('Write denied');
+      }
+      write.call(this, key, value);
+    };
+  });
+  await page.getByText('Delete selected').click();
+  await page.getByRole('button', { name: 'Delete 2 transcripts' }).click();
+  await expect(page.getByRole('alert')).toContainText('Write denied');
+  await expect(page.getByText('1 selected')).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(2);
+  await expect(page.getByLabel('Select Interview')).not.toBeChecked();
+  await page.getByText('Delete selected').click();
+  await page.getByRole('button', { name: 'Delete transcript' }).click();
+  await expect(page.getByRole('article')).toHaveCount(1);
+  await expect(page.getByRole('article', { name: 'Interview' })).toBeVisible();
+});

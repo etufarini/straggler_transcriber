@@ -2,7 +2,7 @@
  * ModelPanel.tsx
  * Present the selected model's actual availability and explicit download action.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Icon from '../../components/Icon';
 import type { Configuration, DownloadProgress, Preset } from '../../domain/transcription';
 import { presets, progressLabel } from '../../domain/transcription';
@@ -33,6 +33,11 @@ function remaining(seconds: number) {
 
 // Discard stale rate estimates if network updates stall.
 function DownloadBar({ transfer }: { transfer: Transfer }) {
+  const track = useRef<HTMLProgressElement>(null);
+  // Only the initial mount should bring the transfer into view.
+  useEffect(() => {
+    track.current?.scrollIntoView({ block: 'nearest' });
+  }, []);
   const [expired, setExpired] = useState(false);
   useEffect(() => {
     setExpired(false);
@@ -46,7 +51,12 @@ function DownloadBar({ transfer }: { transfer: Transfer }) {
         <span role="status">{transfer.stopping ? 'Cancelling…' : progressLabel(transfer)}</span>
         {percent !== null && <span>{percent}%</span>}
       </p>
-      <progress aria-label="Model download progress" max="100" value={percent ?? undefined} />
+      <progress
+        ref={track}
+        aria-label="Model download progress"
+        max="100"
+        value={percent ?? undefined}
+      />
       {completedBytes !== undefined && (
         <div className="metrics">
           <span>

@@ -181,6 +181,8 @@ header p {
   box-shadow: 0 0 0 2px #9db4ff38;
 }
 [role='listbox'] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
   position: absolute;
   inset: auto 0 auto;
   top: calc(100% + 5px);
@@ -193,7 +195,7 @@ header p {
 }
 [role='listbox'].above {
   top: auto;
-  bottom: calc(100% - 22px);
+  bottom: 46px;
 }
 [role='option'] {
   padding: 8px 10px;
@@ -271,10 +273,39 @@ header p {
   font-size: 13px;
   font-weight: 600;
 }
+.progress-area.active {
+  background: #1c2750;
+  border: 1px solid #3d55a6;
+  border-radius: 12px;
+  padding: 16px 20px 20px;
+  scroll-margin-block: 24px;
+}
+.progress-area.active p {
+  margin: 0;
+}
+.progress-area.active progress {
+  margin-bottom: 0;
+}
 progress {
+  display: block;
+  accent-color: #7196ff;
   width: 100%;
-  height: 8px;
-  accent-color: var(--cyan);
+  height: 10px;
+  margin: 12px 0;
+  scroll-margin-block: 72px;
+}
+progress[value]::-webkit-progress-bar {
+  background: #0d1534;
+  border-radius: 8px;
+}
+progress[value]::-webkit-progress-value {
+  background: #7196ff;
+  border-radius: 8px;
+}
+progress[value] {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
 }
 .error,
 .notice {
@@ -497,24 +528,6 @@ dialog .actions {
   min-width: 0;
   overflow-wrap: anywhere;
   align-self: stretch;
-}
-.model-info progress {
-  display: block;
-  accent-color: #7196ff;
-  margin: 10px 0;
-}
-.model-info progress[value]::-webkit-progress-bar {
-  background: #0d1534;
-  border-radius: 8px;
-}
-.model-info progress[value]::-webkit-progress-value {
-  background: #7196ff;
-  border-radius: 8px;
-}
-.model-info progress[value] {
-  appearance: none;
-  border: 0;
-  border-radius: 8px;
 }
 .metrics {
   display: flex;

@@ -1,8 +1,8 @@
 /*
  * Select.tsx
- * A compact, keyboard-operated single selection for short settings lists.
+ * A compact, keyboard-operated single selection with a bounded popup and type-ahead.
  */
-import { useId, useState, useRef } from 'react';
+import { useId, useState, useRef, useLayoutEffect } from 'react';
 import Icon from './Icon';
 
 // Keep focus on the combobox and commit a highlighted value only on acceptance.
@@ -25,13 +25,30 @@ export default function Select<T extends string>({
   const [above, setAbove] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const open = !disabled && index >= 0;
-  // Flip a short menu above its trigger near the lower window edge.
+  const [height, setHeight] = useState(280);
+  const search = useRef({ prefix: '', time: 0 });
+  const list = useRef<HTMLDivElement>(null);
+
+  // Scroll inside the popup without moving the surrounding application.
+  useLayoutEffect(() => {
+    const menu = list.current;
+    if (!menu || !open) return;
+    const option = menu.children[index] as HTMLElement;
+    const top = option.offsetTop - 5;
+    const bottom = option.offsetTop + option.offsetHeight + 5;
+    if (top < menu.scrollTop) menu.scrollTop = top;
+    else if (bottom > menu.scrollTop + menu.clientHeight)
+      menu.scrollTop = bottom - menu.clientHeight;
+  }, [open, index]);
+
+  // Keep the popup within the larger free area if it will not fit below.
   function expand() {
     const rect = button.current!.getBoundingClientRect();
-    setAbove(
-      window.innerHeight - rect.bottom < keys.length * 40 + 20 &&
-        rect.top > window.innerHeight - rect.bottom,
-    );
+    const below = window.innerHeight - rect.bottom;
+    const above = below < Math.min(280, keys.length * 40 + 12) + 16 && rect.top > below;
+    setAbove(above);
+    setHeight(Math.min(280, (above ? rect.top : below) - 16));
+    search.current.prefix = '';
     highlight(keys.indexOf(value));
   }
   // Pointer selection and keyboard acceptance use the same path.
@@ -66,9 +83,14 @@ export default function Select<T extends string>({
           }
           if (!['ArrowDown', 'ArrowUp', 'Home', 'End', ' ', 'Enter', 'Escape'].includes(key)) {
             if (key.length === 1 && !event.metaKey && !event.ctrlKey) {
-              const match = keys.findIndex((k) =>
-                options[k].toLowerCase().startsWith(key.toLowerCase()),
-              );
+              const letter = key.toLowerCase();
+              const now = performance.now();
+              const prefix =
+                now - search.current.time < 750 ? search.current.prefix + letter : letter;
+              let match = keys.findIndex((k) => options[k].toLowerCase().startsWith(prefix));
+              search.current = { prefix: match < 0 ? letter : prefix, time: now };
+              if (match < 0)
+                match = keys.findIndex((k) => options[k].toLowerCase().startsWith(letter));
               if (match >= 0) {
                 if (open) highlight(match);
                 else choose(keys[match]);
@@ -94,6 +116,8 @@ export default function Select<T extends string>({
       {open && (
         <div
           role="listbox"
+          ref={list}
+          style={{ maxHeight: height }}
           id={id}
           aria-labelledby={id + '-label'}
           className={above ? 'above' : ''}

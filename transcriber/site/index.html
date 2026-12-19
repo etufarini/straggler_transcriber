@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Transcribe Italian and English MP3 and MP4 recordings locally on macOS and Ubuntu. Save plain text beside the recording or in a folder you choose."
+      content="Preview local MP3 and MP4 transcription on macOS and Linux with automatic language detection, optional transcript history and TXT export."
     />
     <title>Straggler Transcriber — Local transcription</title>
     <link rel="icon" href="assets/icon.png" type="image/png" />
@@ -74,8 +74,8 @@
           Local transcription.<br /><span>Your machine.</span>
         </h1>
         <p class="hero-lead">
-          Turn Italian and English recordings into plain text on macOS and
-          Linux. Your audio stays on your computer.
+          Transcribe MP3 and MP4 recordings in 14 languages on macOS and Linux.
+          Your audio stays on your computer.
         </p>
         <div class="link-row hero-actions">
           <a class="button button-primary" href="#requirements"
@@ -83,17 +83,17 @@
           >
           <a
             class="button button-secondary"
-            href="https://github.com/etufarini/straggler_transcriber"
+            href="https://github.com/etufarini/straggler_transcriber/tree/rewrite/tauri-desktop"
             >View on GitHub</a
           >
         </div>
-        <p class="hero-note">Free and open source · MP3 and MP4 · TXT export</p>
+        <p class="hero-note">Development preview · Free and open source · TXT export</p>
         <div class="app-window">
           <img
             src="assets/desktop.png"
             width="1920"
             height="1560"
-            alt="Straggler Transcriber with Standard and Italian selected and the model awaiting download."
+            alt="Straggler Transcriber with Transcripts, Standard and Auto-detect selected and the model awaiting download."
           />
         </div>
       </section>
@@ -108,17 +108,56 @@
             </p>
           </div>
           <div class="feature">
-            <h3>Choose the quality</h3>
+            <h3>Detect the language</h3>
             <p>
-              Start with Standard for a smaller model or choose High Accuracy
-              for a larger one. Both work on a CPU.
+              Auto-detect is on by default for new installations. You can also
+              choose a language for the entire recording with either quality preset.
             </p>
+            <details class="language-list">
+              <summary>All 14 languages</summary>
+              <p>
+                Arabic, Chinese (Mandarin), Dutch, English, French, German,
+                Greek, Italian, Japanese, Korean, Polish, Portuguese, Spanish
+                and Vietnamese.
+              </p>
+            </details>
           </div>
           <div class="feature">
             <h3>Find your transcript</h3>
             <p>
               By default, the TXT appears beside your recording. Open it from
               the app, copy the text or save another copy.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="section site-width" aria-labelledby="archive-title">
+        <h2 id="archive-title">Find a transcript later.</h2>
+        <p class="section-intro">
+          History is off by default. Turn on <strong>Keep transcript history</strong>
+          in Settings → Storage to save future transcripts on this device.
+        </p>
+        <div class="features">
+          <div class="feature">
+            <h3>Search and organize</h3>
+            <p>
+              Open Transcripts to search the full text, rename an entry,
+              add a description or tags, and mark favorites.
+            </p>
+          </div>
+          <div class="feature">
+            <h3>Export another copy</h3>
+            <p>
+              Copy the text or export a new TXT using the current title,
+              even if you’ve moved the original recording.
+            </p>
+          </div>
+          <div class="feature">
+            <h3>Delete several at once</h3>
+            <p>
+              Check individual entries or select all matching results. Confirm
+              once to remove them from the archive. Recordings and exported
+              TXT files stay where they are.
             </p>
           </div>
         </div>
@@ -148,9 +187,10 @@
       >
         <h2 id="requirements-title">Run from source</h2>
         <p class="section-intro">
-          The Tauri desktop app is available from source. You’ll need Node.js,
-          Rust, Python 3.12 or 3.13 and the Tauri development tools. No desktop
-          installer for this version has been published.
+          Use the <code>rewrite/tauri-desktop</code> branch for the Tauri app.
+          This preview may show features still in development. You’ll need Node.js,
+          Rust, Python 3.12 or 3.13 and the Tauri development tools.
+          No installer for this version has been published.
         </p>
         <div class="packages">
           <div class="package">
@@ -172,7 +212,7 @@
         <div class="link-row download-details">
           <a
             class="button button-primary"
-            href="https://github.com/etufarini/straggler_transcriber#run-from-source"
+            href="https://github.com/etufarini/straggler_transcriber/blob/rewrite/tauri-desktop/README.md#run-from-source"
             >Open setup instructions</a
           >
         </div>
@@ -184,7 +224,7 @@
         aria-label="Project resources"
       >
         <a
-          href="https://github.com/etufarini/straggler_transcriber/blob/main/transcriber/docs/guide.md"
+          href="https://github.com/etufarini/straggler_transcriber/blob/rewrite/tauri-desktop/transcriber/docs/guide.md"
           >User guide</a
         >
         <a href="https://github.com/etufarini/straggler_transcriber/releases"

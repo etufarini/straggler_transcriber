@@ -319,6 +319,21 @@ a.button-secondary:hover {
   color: var(--muted);
 }
 
+.language-list {
+  margin-block-start: var(--space-medium);
+}
+
+.language-list summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.language-list summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
 .name-origin {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);

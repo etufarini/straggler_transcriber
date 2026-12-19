@@ -3,7 +3,7 @@
  * Browse local excerpts and fetch the complete record only for detail, copy
  * and export. The current transcription stays owned by App throughout.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import Select from '../../components/Select';
 import Confirmation from '../../components/Confirmation';
@@ -27,6 +27,20 @@ function summary(item: Entry) {
   return stamp(item.createdAt) + length + ' · ' + languages[language];
 }
 
+// Segment scripts without spaces using the platform dictionary when available.
+function wordCount({ recording }: Entry) {
+  const { text, language } = recording;
+  if (typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter(language === 'auto' ? undefined : language, {
+      granularity: 'word',
+    });
+    let count = 0;
+    for (const segment of segmenter.segment(text)) if (segment.isWordLike) count++;
+    return count + (count === 1 ? ' word' : ' words');
+  }
+  return [...text].length + ' characters';
+}
+
 // Keep filters in memory when returning from the selected transcript.
 export default function Archive({
   enabled,
@@ -48,9 +62,11 @@ export default function Archive({
   const [listing, setListing] = useState<Listing>();
   const [revision, setRevision] = useState(0);
   const [detail, setDetail] = useState<Entry>();
+  const count = useMemo(() => (detail ? wordCount(detail) : null), [detail]);
   const [editing, setEditing] = useState<Entry>();
   const [more, setMore] = useState<string>();
-  const [deleting, setDeleting] = useState<Entry>();
+  const [selected, setSelected] = useState(new Set<string>());
+  const [deleting, setDeleting] = useState<Entry[]>();
   const [conflict, setConflict] = useState<{ item: Entry; path: string }>();
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -85,6 +101,35 @@ export default function Archive({
     setError('');
     setMore(undefined);
     void run(action).catch((failure) => setError(String(failure)));
+  }
+
+  // Snapshot the confirmed entries and keep failed deletions available for retry.
+  async function removeEntries(entries: Entry[]) {
+    const removed = new Set<string>();
+    const failures: string[] = [];
+    for (const { id, metadata } of entries) {
+      try {
+        await desktop.archive({ action: 'delete', id });
+        removed.add(id);
+        onDelete(id);
+      } catch (failure) {
+        failures.push(metadata.title + ' — ' + String(failure));
+      }
+    }
+    if (removed.size) {
+      setListing(
+        (current) =>
+          current && { ...current, items: current.items.filter((item) => !removed.has(item.id)) },
+      );
+      setSelected((current) => new Set([...current].filter((id) => !removed.has(id))));
+      setDetail(undefined);
+      setNotice(
+        removed.size === 1 ? 'Deleted 1 transcript.' : `Deleted ${removed.size} transcripts.`,
+      );
+    }
+    if (failures.length)
+      setError('Could not delete the following transcripts.\n' + failures.join('\n'));
+    setRevision((value) => value + 1);
   }
 
   // Update the detail only after native persistence succeeds.
@@ -175,7 +220,7 @@ export default function Archive({
           <Icon name="copy" />
           Copy text
         </button>
-        <button disabled={busy} className="danger" onClick={() => setDeleting(item)}>
+        <button disabled={busy} className="danger" onClick={() => setDeleting([item])}>
           Delete
         </button>
       </div>
@@ -183,6 +228,8 @@ export default function Archive({
   }
 
   const items = (listing?.items ?? []).filter((item) => !favorites || item.metadata.favorite);
+  const checked = items.filter((item) => selected.has(item.id));
+  const allChecked = checked.length === items.length;
   items.sort((a, b) =>
     order === 'title'
       ? a.metadata.title.localeCompare(b.metadata.title)
@@ -230,10 +277,10 @@ export default function Archive({
               </h2>
               {actions(detail)}
             </div>
-            <p>{detail.metadata.description}</p>
+            <p dir="auto">{detail.metadata.description}</p>
             <p className="archive-tags">{detail.metadata.tags.join(' · ')}</p>
             <p>
-              {summary(detail)} · {detail.recording.text.trim().split(/\s+/).length} words
+              {summary(detail)} · {count}
             </p>
             <details>
               <summary>Recording details</summary>
@@ -243,7 +290,12 @@ export default function Archive({
               </p>
               <p>Last updated · {stamp(detail.updatedAt)}</p>
             </details>
-            <textarea readOnly aria-label="Saved transcript" value={detail.recording.text} />
+            <textarea
+              dir="auto"
+              readOnly
+              aria-label="Saved transcript"
+              value={detail.recording.text}
+            />
             {secondary(detail)}
           </div>
         </>
@@ -269,14 +321,59 @@ export default function Archive({
               aria-label="Search transcripts"
               placeholder="Search transcripts…"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              disabled={busy}
+              onChange={(e) => {
+                setSelected(new Set());
+                setListing(undefined);
+                setQuery(e.target.value);
+              }}
             />
-            <button aria-pressed={favorites} onClick={() => setFavorites(!favorites)}>
+            <button
+              disabled={busy}
+              aria-pressed={favorites}
+              onClick={() => {
+                setSelected(new Set());
+                setFavorites(!favorites);
+              }}
+            >
               <Icon name="star" />
               Favorites
             </button>
             <Select label="Sort by" value={order} options={orders} onChange={setOrder} />
           </div>
+          {items.length > 0 && (
+            <div className="archive-selection">
+              <label>
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={allChecked}
+                  ref={(node) => {
+                    if (node) node.indeterminate = checked.length > 0 && !allChecked;
+                  }}
+                  onChange={() =>
+                    setSelected(new Set(allChecked ? [] : items.map((item) => item.id)))
+                  }
+                />
+                Select all{query || favorites ? ' results' : ''}
+              </label>
+              <span role="status">{checked.length} selected</span>
+              {checked.length > 0 && (
+                <>
+                  <button
+                    disabled={busy}
+                    className="text-button"
+                    onClick={() => setSelected(new Set())}
+                  >
+                    Clear selection
+                  </button>
+                  <button disabled={busy} className="danger" onClick={() => setDeleting(checked)}>
+                    Delete selected
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           {!!listing?.skipped && (
             <p role="alert">{listing.skipped} unreadable entries skipped. Their files were kept.</p>
           )}
@@ -288,14 +385,26 @@ export default function Archive({
           {items.map((item) => (
             <article key={item.id} className="archive-card" aria-label={item.metadata.title}>
               <div className="line">
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  aria-label={'Select ' + item.metadata.title}
+                  checked={selected.has(item.id)}
+                  onChange={(event) => {
+                    const next = new Set(selected);
+                    if (event.target.checked) next.add(item.id);
+                    else next.delete(item.id);
+                    setSelected(next);
+                  }}
+                />
                 <button
                   className="archive-open"
                   disabled={busy}
                   onClick={() => perform(async () => setDetail(await full(item)))}
                 >
-                  <strong>{item.metadata.title}</strong>
+                  <strong dir="auto">{item.metadata.title}</strong>
                   <span>{summary(item)}</span>
-                  <span className="excerpt">
+                  <span dir="auto" className="excerpt">
                     {item.metadata.description || item.recording.text}
                   </span>
                   {!!item.metadata.tags.length && (
@@ -319,18 +428,21 @@ export default function Archive({
       )}
       {deleting && (
         <Confirmation
-          title="Delete transcript?"
-          message={`Remove “${deleting.metadata.title}” from this device’s archive? The recording and exported TXT files will be kept.`}
-          acceptLabel="Delete transcript"
+          title={
+            deleting.length === 1 ? 'Delete transcript?' : `Delete ${deleting.length} transcripts?`
+          }
+          message={
+            deleting.length === 1
+              ? `Remove “${deleting[0].metadata.title}” from this device’s archive? The recording and exported TXT files will be kept.`
+              : `Permanently remove the ${deleting.length} selected transcripts from this device’s archive? Recordings and exported TXT files will be kept.`
+          }
+          acceptLabel={
+            deleting.length === 1 ? 'Delete transcript' : `Delete ${deleting.length} transcripts`
+          }
           onCancel={() => setDeleting(undefined)}
           onAccept={() => {
             setDeleting(undefined);
-            perform(async () => {
-              await desktop.archive({ action: 'delete', id: deleting.id });
-              onDelete(deleting.id);
-              setDetail(undefined);
-              setRevision((value) => value + 1);
-            });
+            perform(() => removeEntries(deleting));
           }}
         />
       )}

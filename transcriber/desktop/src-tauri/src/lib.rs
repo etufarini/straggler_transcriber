@@ -21,6 +21,15 @@ use std::{
 pub type Result<T> = std::result::Result<T, String>;
 pub const PRESETS: &str = include_str!("../../../engine/presets.json");
 
+// Use the worker's language catalog for requests and archived recording metadata.
+fn supported_language(code: &str) -> bool {
+    static LANGUAGES: std::sync::LazyLock<Value> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(include_str!("../../../engine/languages.json"))
+            .expect("Invalid embedded language catalog")
+    });
+    LANGUAGES.get(code).is_some_and(Value::is_string)
+}
+
 #[derive(Clone)]
 pub struct Engine {
     pub program: PathBuf,
@@ -182,8 +191,8 @@ impl Runtime {
             return Err("Choose a valid transcription preset.".into());
         }
         if matches!(request.action, Action::Transcribe) {
-            if !matches!(request.language.as_deref(), Some("it" | "en")) {
-                return Err("Choose Italian or English.".into());
+            if !request.language.as_deref().is_some_and(supported_language) {
+                return Err("Choose a supported transcription language.".into());
             }
             let path = request.input.as_ref().ok_or("Choose an MP3 or MP4 file.")?;
             let extension = path

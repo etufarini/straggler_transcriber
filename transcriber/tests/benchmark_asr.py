@@ -1,7 +1,7 @@
 """
 benchmark_asr.py
 
-Optional offline Italian or English comparison, separate from CI. Run one model per process
+Optional offline transcription comparison, separate from CI. Run one model per process
 with a local snapshot and identical 16 kHz mono PCM WAV clips. Only provide a
 reference directory for independently transcribed clips with matching TXT stems.
 
@@ -42,14 +42,14 @@ def main():
     os.environ["HF_HUB_OFFLINE"] = "1"
     from worker import PRESETS
     from transcription_core import decode_audio_for_transcription
-    from cohere_engine import snapshot_path, transcribe
+    from cohere_engine import LANGUAGES, snapshot_path, transcribe
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("name", choices=PRESETS)
     parser.add_argument("cache", type=Path)
     parser.add_argument("clips", nargs="+", type=Path)
     parser.add_argument("--references", type=Path)
-    parser.add_argument("--lang", choices=["it", "en"], default="it")
+    parser.add_argument("--lang", choices=LANGUAGES, default="it")
     args = parser.parse_args()
     preset = PRESETS[args.name]
     snapshot = snapshot_path(preset["model"], args.cache)

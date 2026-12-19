@@ -17,7 +17,10 @@ Native commands are adapters; the Rust library validates/snapshots requests,
 reserves a single operation, drains bounded pipes and owns cancellation/reaping.
 One versioned JSON request produces progress plus one terminal response. Stderr
 is diagnostic only. Python owns model cache interpretation and decoding/inference.
-Preset definitions are shared from `engine/presets.json`.
+Preset definitions are shared from `engine/presets.json`. The app, archive
+and worker use `engine/languages.json` for language choices. Only the explicit
+`auto` value maps to a null language in the Cohere prompt. Invalid or missing
+values are rejected before inference.
 
 See the [desktop developer README](../desktop/README.md) for all commands, protocol
 limits and fixture contracts. Use `bash transcriber/tests/run.sh` for complete
@@ -27,7 +30,10 @@ quality and native OS dialogs still need separate integration/manual validation.
 
 To compare Standard with High Accuracy, use pre-downloaded models,
 short mono 16 kHz PCM16 WAV files and independent UTF-8 references with matching
-names. Run from the repository root. Replace `it` with `en` for English clips.
+names. Run from the repository root. Use a language code from
+`engine/languages.json` or `auto`. The optional word error calculation assumes
+word boundaries recognizable by the regular expression. Avoid using it for
+unsegmented Chinese and Japanese text.
 
 ```bash
 for model in Standard "High Accuracy"; do

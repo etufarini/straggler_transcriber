@@ -67,7 +67,7 @@ fn validate(entry: &Entry) -> Result<()> {
     if entry.version != 1
         || !valid_id(&entry.id)
         || entry.model.is_empty()
-        || !matches!(r.language.as_str(), "it" | "en")
+        || !crate::supported_language(&r.language)
         || r.source_name.contains('/')
         || r.source_name.is_empty()
         || r.text.trim().is_empty()
@@ -248,7 +248,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let root = folder.path().join("local transcripts");
         let text = format!("{} final sentence", "è".repeat(220));
-        let recording = json!({"sourceName":"a b.MP4","language":"it","preset":"Standard","text":text,"duration":62});
+        let recording = json!({"sourceName":"a b.MP4","language":"auto","preset":"Standard","text":text,"duration":62});
         let id = request(&root, json!({"action":"create","recording":recording})).unwrap();
         fs::write(root.join("0.json"), "invalid").unwrap();
         let list = request(&root, json!({"action":"list","query":"FINAL"})).unwrap();

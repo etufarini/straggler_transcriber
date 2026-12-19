@@ -61,7 +61,8 @@ The next native startup recompiles the removed files.
 ## First launch
 
 1. Choose or drop an MP3/MP4 recording.
-2. Choose **Transcription quality** and **Language**. Standard and Italian are the defaults.
+2. Choose **Transcription quality** and **Language**. **Standard** and **Auto-detect** are the defaults.
+   Both presets support [14 languages and Auto-detect](transcriber/docs/transcription.md#language).
 3. If the selected model is missing, select **Download model**. Follow progress in the model
    panel until it shows **Available locally**, or select **Cancel** to stop. **Open model folder** shows its cache directory.
 4. Review the TXT destination. **Settings → Output** lets you choose a folder

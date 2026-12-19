@@ -113,6 +113,8 @@ export function prepareEngine() {
     'transformers',
     '--add-data',
     `${path.join(engine, 'presets.json')}${path.delimiter}.`,
+    '--add-data',
+    `${path.join(engine, 'languages.json')}${path.delimiter}.`,
     path.join(engine, 'worker.py'),
   ]);
   run(python, [path.join(desktop, 'packaging/provenance.py'), preparedEngine]);

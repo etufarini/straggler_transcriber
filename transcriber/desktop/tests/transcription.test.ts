@@ -52,3 +52,8 @@ it('keeps archive retention off for older preferences and rejects ambiguous cons
   expect(readPreferences(JSON.stringify({ ...defaults, history: undefined })).history).toBe(false);
   expect(() => readPreferences(JSON.stringify({ ...defaults, history: 'false' }))).toThrow();
 });
+
+it('defaults to automatic detection and preserves a saved Italian preference', () => {
+  expect(readPreferences(null).language).toBe('auto');
+  expect(readPreferences(JSON.stringify({ ...defaults, language: 'it' })).language).toBe('it');
+});

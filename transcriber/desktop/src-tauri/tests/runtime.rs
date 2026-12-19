@@ -122,11 +122,15 @@ fn validates_media_and_preserves_literal_paths() {
     };
     assert!(runtime.perform(request.clone(), |_| {}).is_ok());
     assert!(!directory.path().join("unsafe").exists());
+    for code in ["auto", "ja", "ar"] {
+        request.language = Some(code.into());
+        assert!(runtime.perform(request.clone(), |_| {}).is_ok());
+    }
     request.language = Some("invalid".into());
     assert!(runtime
         .perform(request.clone(), |_| {})
         .unwrap_err()
-        .contains("Italian or English"));
+        .contains("a supported transcription language"));
     request.language = Some("en".into());
     request.input = Some(directory.path().join("missing.mp3"));
     assert!(runtime

@@ -2,10 +2,11 @@
  * transcription.ts
  * Share preset data with the engine and describe the narrow desktop contract.
  */
+import languages from '../../../engine/languages.json';
 import presets from '../../../engine/presets.json';
-export { presets };
+export { presets, languages };
 export type Preset = keyof typeof presets;
-export type Language = 'it' | 'en';
+export type Language = keyof typeof languages;
 export interface Configuration {
   cacheDir: string;
   models: Record<Preset, boolean>;
