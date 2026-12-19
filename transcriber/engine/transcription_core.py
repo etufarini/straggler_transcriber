@@ -57,8 +57,8 @@ def find_single_audio_file(cwd: Path) -> Path:
 
 # Resolve a complete local snapshot without permitting a network request.
 def local_model_path(model_name: str, cache_dir: Path) -> Path | None:
-    if model_name == cohere_engine.MODEL:
-        return cohere_engine.snapshot_path(cache_dir)
+    if model_name in cohere_engine.MODELS:
+        return cohere_engine.snapshot_path(model_name, cache_dir)
 
     from faster_whisper.utils import download_model
     from huggingface_hub.errors import LocalEntryNotFoundError
@@ -95,8 +95,8 @@ def download_missing_models(model_names: Sequence[str], cache_dir: Path) -> None
     for model_name in model_names:
         if model_exists_in_cache(model_name, cache_dir):
             continue
-        if model_name == cohere_engine.MODEL:
-            if cohere_engine.snapshot_path(cache_dir, download=True) is None:
+        if model_name in cohere_engine.MODELS:
+            if cohere_engine.snapshot_path(model_name, cache_dir, download=True) is None:
                 raise RuntimeError("The downloaded Cohere model is incomplete.")
             continue
         download_model(
@@ -132,7 +132,7 @@ def decode_audio_for_transcription(audio_path: Path):
     return np.clip(audio, -1.0, 1.0)
 
 
-# Dispatch before loading inference libraries so Medium and Low stay lightweight.
+# Dispatch before loading inference libraries to keep Whisper independent of PyTorch.
 def transcribe(
     audio_path: Path,
     language: Optional[str],
@@ -144,14 +144,14 @@ def transcribe(
     cancel_check: Optional[Callable[[], bool]] = None,
     progress_callback: Optional[Callable[[int], None]] = None,
 ) -> str:
-    if model_name == cohere_engine.MODEL:
+    if model_name in cohere_engine.MODELS:
         if prompt:
             raise ValueError("Cohere Transcribe 2 does not support --prompt.")
         snapshot = local_model_path(model_name, model_cache_dir)
         if snapshot is None and not local_files_only:
-            snapshot = cohere_engine.snapshot_path(model_cache_dir, download=True)
+            snapshot = cohere_engine.snapshot_path(model_name, model_cache_dir, download=True)
         if snapshot is None:
-            raise FileNotFoundError("Cohere Transcribe 2 is missing or incomplete. Download it first.")
+            raise FileNotFoundError(f"{model_name} is missing or incomplete. Download it first.")
         audio = decode_audio_for_transcription(audio_path)
         return cohere_engine.transcribe(audio, snapshot, language, cancel_check, progress_callback)
 

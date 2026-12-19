@@ -24,13 +24,21 @@ test('missing model requires explicit download before transcription and export',
   page,
 }) => {
   await page.goto('/?scenario=missing');
-  await page.getByLabel('Reliability').selectOption('High');
-  await expect(page.getByText('MODEL · cohere-transcribe-2.0')).toBeVisible();
+  const quality = page.getByLabel('Transcription quality');
+  await expect(quality.locator('option')).toHaveText(['Standard', 'High Accuracy']);
+  await expect(quality).toHaveValue('Standard');
+  await expect(page.getByText('MODEL · cohere-transcribe-2.0-nano')).toBeVisible();
+  await quality.selectOption('High Accuracy');
+  await expect(page.getByText('MODEL · cohere-transcribe-2.0', { exact: true })).toBeVisible();
   await expect(page.getByText('Missing or incomplete', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Choose MP3/MP4 file' }).click();
   await expect(page.getByRole('button', { name: 'Start transcription' })).toBeDisabled();
   await page.getByRole('button', { name: 'Download model' }).click();
   await expect(page.getByText('Available locally', { exact: true })).toBeVisible();
+  await quality.selectOption('Standard');
+  await expect(page.getByRole('button', { name: 'Start transcription' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Download model' })).toBeEnabled();
+  await quality.selectOption('High Accuracy');
   await page.getByRole('button', { name: 'Start transcription' }).click();
   await expect(page.getByRole('status')).toHaveText('Transcription complete');
   await page.getByRole('button', { name: 'Save TXT' }).click();

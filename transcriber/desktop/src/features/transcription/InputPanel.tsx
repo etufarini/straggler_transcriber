@@ -46,7 +46,7 @@ export default function InputPanel({
       </div>
       <div className="options">
         <label>
-          Reliability
+          Transcription quality
           <select
             value={preset}
             disabled={disabled}

@@ -15,7 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from cohere_engine import MODEL as COHERE_MODEL
+from cohere_engine import MODELS as COHERE_MODELS
 from transcription_core import find_single_audio_file, transcribe
 
 
@@ -49,7 +49,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model",
         default="small",
-        help=f"{COHERE_MODEL} or a Whisper model name (default: small).",
+        help=f"{', '.join(COHERE_MODELS)} or a Whisper model name (default: small).",
     )
     parser.add_argument(
         "--mode",
@@ -114,7 +114,7 @@ def main() -> int:
 
     output_path = args.output or audio_path.with_suffix(".txt")
 
-    mode = "verbatim" if args.model == COHERE_MODEL else args.mode
+    mode = "verbatim" if args.model in COHERE_MODELS else args.mode
     print(f"Local transcription (model={args.model}, mode={mode})...")
     try:
         args.model_cache_dir.mkdir(parents=True, exist_ok=True)

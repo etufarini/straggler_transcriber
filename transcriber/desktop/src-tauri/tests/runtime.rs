@@ -30,7 +30,7 @@ fn fixture(mode: &str) -> (tempfile::TempDir, Arc<Runtime>) {
 fn download() -> Request {
     Request {
         action: Action::Download,
-        preset: Some("Medium".into()),
+        preset: Some("Standard".into()),
         language: None,
         input: None,
     }
@@ -115,7 +115,7 @@ fn validates_media_and_preserves_literal_paths() {
     fs::write(&path, b"fixture").unwrap();
     let mut request = Request {
         action: Action::Transcribe,
-        preset: Some("Medium".into()),
+        preset: Some("Standard".into()),
         language: Some("it".into()),
         input: Some(path),
     };

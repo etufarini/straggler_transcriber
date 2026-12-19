@@ -22,7 +22,7 @@ import transcription_cli as cli
 class EngineTests(unittest.TestCase):
     # Build an isolated, valid envelope shared by protocol boundary cases.
     def request(self, directory, action="inspect"):
-        return {"version": 1, "id": 1, "action": action, "cacheDir": str(directory), "preset": "Medium", "language": "it"}
+        return {"version": 1, "id": 1, "action": action, "cacheDir": str(directory), "preset": "Standard", "language": "it"}
 
     # Resolve actual Hub cache references while rejecting partial snapshots offline.
     def test_cache_requires_complete_referenced_snapshot(self):
@@ -80,7 +80,7 @@ class EngineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary, patch("socket.socket.connect", side_effect=AssertionError("Network forbidden")):
             output = io.StringIO()
             result = worker.execute(self.request(Path(temporary)), output)
-            self.assertEqual(result["models"], {"High": False, "Medium": False, "Low": False})
+            self.assertEqual(result["models"], {"Standard": False, "High Accuracy": False})
             self.assertEqual(output.getvalue(), "")
             worker.emit(output, 1, "result", text="caffè\nsecond line")
             self.assertEqual(len(output.getvalue().splitlines()), 1)

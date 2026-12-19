@@ -21,20 +21,20 @@ no Tauri release is currently advertised.
 
 Choose or drop an MP3/MP4 file. Uppercase extensions are accepted. The application
 handles one file and one operation at a time. Select Italian or English and a
-reliability preset:
+preset under **Transcription quality**.
 
 | Preset | Model | Decoding mode |
 | --- | --- | --- |
-| High (Linux and Apple silicon) | `cohere-transcribe-2.0` | verbatim |
-| High (Intel Mac) | `large-v3` | accurate |
-| Medium (default) | `small` | balanced |
-| Low | `base` | fast |
+| Standard (default on Linux and Apple silicon) | `cohere-transcribe-2.0-nano` | verbatim |
+| High Accuracy (Linux and Apple silicon) | `cohere-transcribe-2.0` | verbatim |
+| Standard (default on Intel Macs) | `small` | balanced |
+| High Accuracy (Intel Macs) | `large-v3` | accurate |
 
-Cohere uses the CPU and retains spoken repetitions and fillers. Its pinned model
-requires a separate download of about 4 GiB, even if Whisper Large V3 is already
-installed. Existing models remain intact. A two-minute Linux CPU test peaked at
-about 13 GiB of RAM. Use Medium or Low if memory is limited. Intel Macs keep
-Whisper for High because the pinned PyTorch release lacks an Intel macOS wheel.
+Both Cohere models use the CPU and retain spoken repetitions and fillers.
+Standard needs about 870 MiB of weights. High Accuracy needs about 4 GiB
+and peaked at about 13 GiB of RAM in a two-minute Linux CPU test.
+Each model downloads separately. Existing models remain intact.
+Intel Macs use Whisper because the pinned PyTorch release lacks an Intel macOS wheel.
 
 Both engines decode to mono at 16 kHz using the FFmpeg libraries bundled with
 PyAV. Cohere splits the decoded waveform near quiet points and processes one
@@ -93,10 +93,10 @@ The original CLI remains available, sharing the engine. From the repository root
 transcriber/engine/.venv/bin/python transcriber/engine/transcription_cli.py --input recording.mp3 --model small --mode balanced --lang it --local-files-only
 ```
 
-For Cohere, use `--model cohere-transcribe-2.0 --lang it` (or `en`). It uses
-verbatim decoding regardless of the Whisper `--mode` option and rejects
-`--prompt`. To reproduce the previous High preset, use `--model large-v3
---mode accurate`. On Intel Macs use the Whisper options.
+For Cohere, use `--model cohere-transcribe-2.0-nano` or `--model cohere-transcribe-2.0`
+with `--lang it` or `--lang en`. Both use
+verbatim decoding regardless of the Whisper `--mode` option and reject
+`--prompt`. On Intel Macs use the Whisper options.
 
 For the desktop cache, add `--model-cache-dir /absolute/path/to/the/cache`.
 Omitting `--input` still requires exactly one supported file in the current
@@ -163,15 +163,19 @@ checks, with optional `frontend`, `runtime`, `browser`, `native` or `packaging`.
 The normal suite does not load models or use GPU/network inference. Real audio
 quality and native OS dialogs still need separate integration/manual validation.
 
-For an optional local Italian comparison, run the following from the repository
-root with pre-downloaded models, short mono 16 kHz PCM16 WAV files and independent
-UTF-8 references with matching names. Substitute `Medium`, `Low` or `large-v3`
-for `High` to compare the same clips. Only compare timings with the same clip
-lengths and loading conditions.
+To compare Standard with the former Whisper presets, use pre-downloaded models,
+short mono 16 kHz PCM16 WAV files and independent UTF-8 references with matching
+names. Run from the repository root. Replace `it` with `en` for English clips.
+On Intel Macs Standard already uses Whisper Small, so this cannot evaluate Nano.
 
 ```bash
-transcriber/engine/.venv/bin/python transcriber/tests/benchmark_asr.py High /path/to/cache clips/*.wav --references refs
+for model in base small Standard "High Accuracy"; do
+  transcriber/engine/.venv/bin/python transcriber/tests/benchmark_asr.py "$model" /path/to/cache clips/*.wav --lang it --references refs
+done
 ```
+
+Compare the same recordings and language. Lower word error rates are better.
+Each clip's `elapsed_seconds` includes model loading, decoding and transcription.
 
 The diagnostic writes JSON lines to stdout and aggregate word error rate to
 stderr. It ignores case and punctuation, splits words at apostrophes and keeps

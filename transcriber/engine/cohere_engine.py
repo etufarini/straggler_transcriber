@@ -1,7 +1,7 @@
 """
 cohere_engine.py
 
-Resolve the tested Transcribe 2 revision and process local audio in bounded
+Resolve pinned Transcribe 2 revisions and process local audio in bounded
 inference batches. Inspection never imports PyTorch or loads model weights.
 """
 
@@ -10,10 +10,11 @@ from pathlib import Path
 import platform
 import sys
 
-MODEL = "cohere-transcribe-2.0"
-REPOSITORY = f"CohereLabs/{MODEL}"
-REVISION = "e7a14c47621a0b2f905fe22e42f601ac0e218201"
-WEIGHT_BYTES = 4294823566
+# Pin the revision and exact weight size together for each independent cache entry.
+MODELS = {
+    "cohere-transcribe-2.0-nano": ("d99838e261282b5198596c33d7a106ca66230ff0", 912147414),
+    "cohere-transcribe-2.0": ("e7a14c47621a0b2f905fe22e42f601ac0e218201", 4294823566),
+}
 FILES = (
     "config.json", "generation_config.json", "processor_config.json",
     "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
@@ -24,7 +25,7 @@ INTEL_MAC = sys.platform == "darwin" and platform.machine() == "x86_64"
 
 
 # Require the complete pinned snapshot, including the processor's second tokenizer.
-def complete(snapshot: Path) -> bool:
+def complete(snapshot: Path, weight_bytes: int) -> bool:
     try:
         for name in FILES:
             file = snapshot / name
@@ -32,28 +33,29 @@ def complete(snapshot: Path) -> bool:
                 return False
             if name.endswith(".json") and not isinstance(json.loads(file.read_bytes()), dict):
                 return False
-        return (snapshot / "model.safetensors").stat().st_size == WEIGHT_BYTES
+        return (snapshot / "model.safetensors").stat().st_size == weight_bytes
     except (ValueError, OSError):
         return False
 
 
 # Restrict downloads to public inference assets. Keep inspection offline.
-def snapshot_path(cache: Path, *, download: bool = False) -> Path | None:
+def snapshot_path(model_name: str, cache: Path, *, download: bool = False) -> Path | None:
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import LocalEntryNotFoundError
 
     if INTEL_MAC:
         raise RuntimeError("Cohere Transcribe 2 requires Linux or Apple silicon.")
+    revision, weight_bytes = MODELS[model_name]
     try:
         snapshot = Path(snapshot_download(
-            REPOSITORY, revision=REVISION, cache_dir=str(cache), token=False,
+            f"CohereLabs/{model_name}", revision=revision, cache_dir=str(cache), token=False,
             allow_patterns=list(FILES), local_files_only=not download,
         ))
     except (LocalEntryNotFoundError, FileNotFoundError):
         if download:
             raise
         return None
-    return snapshot if complete(snapshot) else None
+    return snapshot if complete(snapshot, weight_bytes) else None
 
 
 # Allow the frozen runtime to verify lazy imports without opening a model.

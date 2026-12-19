@@ -35,7 +35,7 @@ elif mode == "invalid-result":
     emit("result", available="not a boolean")
 else:
     if request["action"] == "inspect":
-        emit("result", models={"High": True, "Medium": True, "Low": True})
+        emit("result", models={"Standard": True, "High Accuracy": True})
     else:
         emit("progress", phase="transcribing", percent=12)
         if mode == "slow" or "slow" in (request.get("input") or ""):

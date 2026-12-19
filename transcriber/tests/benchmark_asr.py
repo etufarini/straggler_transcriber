@@ -1,13 +1,13 @@
 """
 benchmark_asr.py
 
-Optional offline Italian comparison, separate from CI. Run one model per process
+Optional offline Italian or English comparison, separate from CI. Run one model per process
 with a local snapshot and identical 16 kHz mono PCM WAV clips. Only provide a
 reference directory for independently transcribed clips with matching TXT stems.
 
-Example: python benchmark_asr.py High /path/to/cache clips/*.wav --references refs
-Run with the engine environment and the same cache as the desktop. Use large-v3
-to compare against the original High preset. No model is downloaded.
+Example: python benchmark_asr.py Standard /path/to/cache clips/*.wav --references refs
+Run with the engine environment and the same cache as the desktop. Use base or
+small for the former Whisper presets. No model is downloaded.
 """
 
 import argparse
@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 import wave
 
 ENGINE = Path(__file__).resolve().parents[1] / "engine"
@@ -39,17 +40,24 @@ def word_errors(reference, prediction):
 
 # Stream one JSON record per clip so interrupted experiments retain evidence.
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("name", choices=["Medium", "High", "Low", "large-v3"])
-    parser.add_argument("cache", type=Path)
-    parser.add_argument("clips", nargs="+", type=Path)
-    parser.add_argument("--references", type=Path)
-    args = parser.parse_args()
     os.environ["HF_HUB_OFFLINE"] = "1"
     from worker import PRESETS
     from transcription_core import transcribe, model_exists_in_cache
 
-    preset = PRESETS.get(args.name, {"model": "large-v3", "mode": "accurate"})
+    choices = {
+        **PRESETS,
+        "base": {"model": "base", "mode": "fast"},
+        "small": {"model": "small", "mode": "balanced"},
+        "large-v3": {"model": "large-v3", "mode": "accurate"},
+    }
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("name", choices=choices)
+    parser.add_argument("cache", type=Path)
+    parser.add_argument("clips", nargs="+", type=Path)
+    parser.add_argument("--references", type=Path)
+    parser.add_argument("--lang", choices=["it", "en"], default="it")
+    args = parser.parse_args()
+    preset = choices[args.name]
     if not model_exists_in_cache(preset["model"], args.cache):
         parser.error("Download the selected model first.")
     errors = words = 0
@@ -58,8 +66,10 @@ def main():
             if source.getparams()[:3] != (1, 2, 16000):
                 parser.error(f"Expected mono 16-bit PCM at 16 kHz: {path}")
             seconds = source.getnframes() / 16000
-        text = transcribe(path, "it", None, preset["model"], preset["mode"], args.cache, True)
-        record = dict(model=preset["model"], clip=path.name, seconds=seconds, text=text)
+        start = time.perf_counter()
+        text = transcribe(path, args.lang, None, preset["model"], preset["mode"], args.cache, True)
+        record = dict(model=preset["model"], language=args.lang, clip=path.name,
+                      seconds=seconds, elapsed_seconds=time.perf_counter() - start, text=text)
         if args.references:
             reference = (args.references / path.with_suffix(".txt").name).read_text(encoding="utf-8")
             record["errors"], record["words"] = word_errors(reference, text)

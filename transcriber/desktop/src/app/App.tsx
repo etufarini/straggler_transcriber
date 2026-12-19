@@ -23,7 +23,7 @@ interface Decision {
 export default function App() {
   const [config, setConfig] = useState<Configuration | null>(null);
   const [input, setInput] = useState<string | null>(null);
-  const [preset, setPreset] = useState<Preset>('Medium');
+  const [preset, setPreset] = useState<Preset>('Standard');
   const [language, setLanguage] = useState<Language>('it');
   const [text, setText] = useState('');
   const [saved, setSaved] = useState(false);

@@ -126,7 +126,7 @@ the latter deliberately with `uv pip compile engine/pyproject.toml --extra packa
 from `transcriber/`; uv is a maintainer tool, not an installation prerequisite.
 Linux installs the hash-pinned CPU build of PyTorch from the PyTorch wheel
 index. Apple silicon uses the standard PyPI wheel. Intel macOS omits PyTorch
-and Transformers and retains Whisper for High. The package check imports the
+and Transformers and uses Whisper for both presets. The package check imports the
 Cohere runtime on supported platforms without loading weights. When upgrading
 Transformers, check the feature extractor's quiet-point splitter with the
 chunk progress test and a separate real long-audio run.

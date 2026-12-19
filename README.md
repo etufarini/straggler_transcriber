@@ -6,7 +6,7 @@
 
 Transcribe local MP3 and MP4 recordings on Linux and macOS with Cohere Transcribe 2
 and faster-whisper.
-Choose a file, a reliability preset and a language, then save the transcription
+Choose a file, a transcription quality preset and a language, then save the transcription
 as text. Audio and transcripts stay on your computer; models are downloaded only
 when you ask.
 
@@ -57,17 +57,18 @@ The next native startup recompiles the removed files.
 ## First launch
 
 1. Choose or drop an MP3/MP4 recording.
-2. Choose **Reliability** and **Language**. Medium and Italian are the defaults.
+2. Choose **Transcription quality** and **Language**. Standard and Italian are the defaults.
 3. If the selected model is missing, select **Download model** and wait for
    **Available locally**. **Open model folder** shows its cache directory.
 4. Select **Start transcription**. **Stop** cancels the current operation.
 5. Select **Save TXT** to save the result. Changing files or closing with an
    unsaved result asks before discarding it.
 
-Choose **High** for Cohere Transcribe 2 on Linux and Apple silicon. The model
-download is about 4 GiB. Allow extra memory for inference (about 13 GiB peak
-in a Linux CPU test). Intel Macs retain Whisper Large V3 for High. Medium and
-Low use Whisper Small and Base. The existing macOS cache is reused in place.
+On Linux and Apple silicon, **Standard** uses Cohere Transcribe 2 Nano
+(about 870 MiB of weights). **High Accuracy** uses Cohere Transcribe 2
+(about 4 GiB of weights, with about 13 GiB peak RAM in a Linux CPU test).
+Intel Macs use Whisper Small and Large V3 respectively. The existing macOS
+cache is reused in place.
 
 See the [user and developer guide](transcriber/docs/guide.md) for the CLI,
 storage, development, tests, packaging and troubleshooting. This project is

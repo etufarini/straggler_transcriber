@@ -3,8 +3,8 @@
 ## Purpose and boundaries
 
 Straggler Transcriber is a local MP3/MP4 transcription application using
-faster-whisper. Target Linux and macOS with Tauri 2, React and TypeScript. Preserve
-the High/Medium/Low presets, Italian/English selection, explicit model downloads,
+Cohere Transcribe 2 and faster-whisper. Target Linux and macOS with Tauri 2, React and TypeScript. Preserve
+the Standard and High Accuracy presets, Italian/English selection, explicit model downloads,
 progress, cancellation and TXT exports. Keep the Python CLI for automation.
 Do not introduce cloud transcription, a persistent server, history or queues
 without an approved scope. Comments, UI messages and documentation are in English.

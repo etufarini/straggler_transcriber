@@ -10,7 +10,8 @@ import type { Configuration, Operation, Progress, Result } from '../domain/trans
 export function createFixture(scenario: string) {
   if (!['ready', 'missing', 'failure', 'slow', 'save-error'].includes(scenario))
     throw new Error(`Unknown development scenario: ${scenario}`);
-  let available = scenario !== 'missing';
+  const available = scenario !== 'missing';
+  const models = { Standard: available, 'High Accuracy': available };
   let cancelled = false;
 
   // Simulate only the typed desktop contract, with explicit cancellation boundaries.
@@ -30,7 +31,7 @@ export function createFixture(scenario: string) {
     }
     if (scenario === 'failure') throw new Error('The internal engine exited unexpectedly.');
     if (request.action === 'download') {
-      available = true;
+      models[request.preset] = true;
       return { available };
     }
     return { text: 'Example local transcription.\nSecond line.' };
@@ -41,7 +42,7 @@ export function createFixture(scenario: string) {
     async configuration(): Promise<Configuration> {
       return {
         cacheDir: '/fixture/models/faster-whisper',
-        models: { High: available, Medium: available, Low: available },
+        models: { ...models },
         presets,
       };
     },

@@ -1,7 +1,7 @@
 """
 test_cohere.py
 
-Exercise the local High preset, anonymous downloads, chunk boundaries and
+Exercise both local Cohere presets, anonymous downloads, chunk boundaries and
 cancellation with synthetic files and no model weights.
 """
 import io
@@ -23,41 +23,43 @@ class CohereTests(unittest.TestCase):
     @patch.object(cohere, "INTEL_MAC", False)
     def test_pinned_cache(self):
         with tempfile.TemporaryDirectory() as root, patch("socket.socket.connect", side_effect=AssertionError):
-            cache = Path(root)
-            snapshot = cache / "models--CohereLabs--cohere-transcribe-2.0" / "snapshots" / cohere.REVISION
-            for name in cohere.FILES:
-                path = snapshot / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(b"{}")
-            self.assertIsNone(core.local_model_path(cohere.MODEL, cache))
-            with patch.object(cohere, "WEIGHT_BYTES", 2):
-                self.assertEqual(core.local_model_path(cohere.MODEL, cache), snapshot)
-                (snapshot / "alignment_tokenizer/tokenizer.json").unlink()
-                self.assertIsNone(core.local_model_path(cohere.MODEL, cache))
+            cache = Path(root).resolve()
+            for model, (revision, _) in cohere.MODELS.items():
+                with self.subTest(model=model):
+                    snapshot = cache / f"models--CohereLabs--{model}" / "snapshots" / revision
+                    for name in cohere.FILES:
+                        path = snapshot / name
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(b"{}")
+                    self.assertIsNone(core.local_model_path(model, cache))
+                    with patch.dict(cohere.MODELS, {model: (revision, 2)}):
+                        self.assertEqual(core.local_model_path(model, cache), snapshot)
+                        (snapshot / "alignment_tokenizer/tokenizer.json").unlink()
+                        self.assertIsNone(core.local_model_path(model, cache))
 
     # Missing assets must never trigger implicit authenticated network requests.
     @patch.object(cohere, "INTEL_MAC", False)
     def test_explicit_download(self):
         with tempfile.TemporaryDirectory() as root, patch("huggingface_hub.snapshot_download", return_value=root) as fetch:
             with self.assertRaises(FileNotFoundError):
-                core.transcribe(Path("a.mp4"), "it", None, cohere.MODEL, "verbatim", Path(root), True)
+                core.transcribe(Path("a.mp4"), "it", None, "cohere-transcribe-2.0-nano", "verbatim", Path(root), True)
             self.assertTrue(fetch.call_args.kwargs["local_files_only"])
             with self.assertRaisesRegex(RuntimeError, "incomplete"):
-                core.download_missing_models([cohere.MODEL], Path(root))
+                core.download_missing_models(["cohere-transcribe-2.0-nano"], Path(root))
             options = fetch.call_args.kwargs
             self.assertFalse(options["local_files_only"])
             self.assertIs(options["token"], False)
-            self.assertEqual(options["revision"], cohere.REVISION)
+            self.assertEqual(options["revision"], cohere.MODELS["cohere-transcribe-2.0-nano"][0])
             self.assertEqual(set(options["allow_patterns"]), set(cohere.FILES))
 
-    # The desktop must preserve the operation id and selected language for High.
-    @unittest.skipIf(cohere.INTEL_MAC, "High uses Whisper on Intel macOS")
+    # The desktop must preserve the operation id and selected language for High Accuracy.
+    @unittest.skipIf(cohere.INTEL_MAC, "High Accuracy uses Whisper on Intel macOS")
     def test_high_worker(self):
         with tempfile.TemporaryDirectory() as root:
             media = Path(root) / "sample file.mp4"
             media.touch()
             request = dict(version=1, id=8, cacheDir=root, input=str(media),
-                           action="transcribe", preset="High", language="en")
+                           action="transcribe", preset="High Accuracy", language="en")
             output = io.StringIO()
             with patch.object(cohere, "snapshot_path", return_value=Path(root)), \
                  patch.object(core, "decode_audio_for_transcription", return_value=np.ones(10)), \

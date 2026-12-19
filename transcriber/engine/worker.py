@@ -23,7 +23,7 @@ from transcription_core import (
 
 PRESETS = json.loads(Path(__file__).with_name("presets.json").read_text(encoding="utf-8"))
 if INTEL_MAC:
-    PRESETS["High"] = PRESETS["High"]["intelMac"]
+    PRESETS = {name: preset["intelMac"] for name, preset in PRESETS.items()}
 
 
 # Flush one complete protocol message before any potentially blocking inference.

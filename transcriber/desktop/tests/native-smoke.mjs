@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, realpath, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -17,7 +17,8 @@ const desktop = fileURLToPath(new URL('../', import.meta.url));
 const mode = process.argv[2] ?? 'workflow';
 if (!['workflow', 'real-engine', 'broken-initialization'].includes(mode))
   throw new Error('Unknown native test mode.');
-const stage = await mkdtemp(path.join(tmpdir(), 'transcriber-native-'));
+// macOS rejects executable paths through symlinks such as /var.
+const stage = await realpath(await mkdtemp(path.join(tmpdir(), 'transcriber-native-')));
 const evidence = path.join(desktop, 'test-results/native', mode);
 await mkdir(evidence, { recursive: true });
 
@@ -43,6 +44,8 @@ async function until(predicate, description) {
 
 const executable = path.join(stage, 'desktop without source', 'faster-whisper-transcriber');
 await mkdir(path.dirname(executable));
+// Tauri resolves ../Resources before the debug build can select the local Python engine.
+if (process.platform === 'darwin') await mkdir(path.join(stage, 'Resources'));
 await copyFile(path.join(desktop, 'src-tauri/target/debug/faster-whisper-transcriber'), executable);
 const record = path.join(stage, 'worker.pid');
 const environment = Object.fromEntries(
