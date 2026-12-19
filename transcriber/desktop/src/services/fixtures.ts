@@ -12,6 +12,7 @@ export function createFixture(scenario: string) {
     throw new Error(`Unknown development scenario: ${scenario}`);
   const available = scenario !== 'missing';
   const models = { Standard: available, 'High Accuracy': available };
+  const files = new Set<string>();
   let cancelled = false;
 
   // Simulate only the typed desktop contract, with explicit cancellation boundaries.
@@ -56,10 +57,15 @@ export function createFixture(scenario: string) {
       cancelled = true;
     },
     // Browser storage contains fixture evidence only, never real application data.
-    async saveTranscript(text: string): Promise<boolean> {
+    async saveTranscript(target: string, text: string, policy: string, manual: boolean) {
       if (scenario === 'save-error') throw new Error('Cannot write the destination file.');
+      let path = manual ? '/fixture/manual.txt' : target;
+      if (policy === 'ask' && files.has(path)) return { conflict: path };
+      for (let index = 2; policy === 'number' && files.has(path); index++)
+        path = target.slice(0, -4) + ' (' + index + ').txt';
+      files.add(path);
       localStorage.setItem('transcriber-fixture-export', text);
-      return true;
+      return { saved: path };
     },
   };
 }

@@ -35,3 +35,6 @@ tauri-build = { version = "2", optional = true, features = [] }
 [profile.dev]
 debug = "limited"
 incremental = false
+
+[target.'cfg(target_os = "linux")'.dependencies]
+url = "2"

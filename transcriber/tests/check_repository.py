@@ -15,6 +15,9 @@ def main():
     sources = list((root / "engine").glob("*.py")) + list((root / "desktop/packaging").glob("*.py")) + list((root / "desktop/tests/fixtures").glob("*.py"))
     for path in sources:
         ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    site = root / "site/assets"
+    assert (site / "desktop.png").read_bytes() == (root / "docs/screenshots/desktop.png").read_bytes()
+    assert (site / "icon.png").read_bytes() == (root / "desktop/src-tauri/icons/icon.png").read_bytes()
     config = json.loads((root / "desktop/src-tauri/tauri.conf.json").read_text())
     assert "http://127.0.0.1" not in config["app"]["security"]["csp"]
     dist = root / "desktop/dist"

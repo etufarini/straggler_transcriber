@@ -26,11 +26,32 @@ jobs:
       - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a
         with: { workspaces: 'transcriber/desktop/src-tauri -> target' }
       - run: npm --prefix transcriber/desktop ci
-      - run: npm --prefix transcriber/desktop run bundle
+      - run: npm --prefix transcriber/desktop run bundle -- --bundles ${{ runner.os == 'Linux' && 'deb' || 'dmg' }}
+      - run: python3 transcriber/desktop/packaging/candidate.py stage
       - uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.os }}
-          path: |
-            transcriber/desktop/packaging/generated/build/release/bundle/deb/*.deb
-            transcriber/desktop/packaging/generated/build/release/bundle/dmg/*.dmg
+          path: transcriber/desktop/packaging/generated/candidate/
           if-no-files-found: error
+          compression-level: 0
+
+  inventory:
+    name: Verify release inventory
+    needs: package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          path: transcriber/desktop/packaging/generated/artifacts
+      - run: python3 transcriber/desktop/packaging/candidate.py assemble
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-candidate-${{ github.sha }}
+          path: transcriber/desktop/packaging/generated/release/
+          if-no-files-found: error
+          compression-level: 0

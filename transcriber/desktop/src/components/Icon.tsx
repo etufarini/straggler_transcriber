@@ -1,0 +1,37 @@
+/*
+ * Icon.tsx
+ * Decorative line icons inherit the label's foreground and interaction states.
+ */
+const paths = {
+  settings:
+    'M10 3h4l.6 2.4 2 .9 2.2-1.1 2 3.5-1.8 1.7v3.2l1.8 1.7-2 3.5-2.2-1.1-2 .9L14 21h-4l-.6-2.4-2-.9-2.2 1.1-2-3.5L5 13.6v-3.2L3.2 8.7l2-3.5 2.2 1.1 2-.9z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  folder: 'M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z M2 10h20',
+  down: 'm5 9 7 7 7-7',
+  check: 'm4 12 5 5L20 6',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  play: 'M6 4v16l13-8z',
+  stop: 'M5 5h14v14H5z',
+  copy: 'M9 9h12v12H9z M15 6V3H3v12h3',
+  back: 'M20 12H4m7-7-7 7 7 7',
+  file: 'M5 3h9l5 5v13H5z M14 3v6h5M9 13h6m-6 4h6',
+  save: 'M4 3h13l4 4v14H3V3z M8 3v6h8V3M8 21v-8h8v8',
+};
+
+// Size the glyph independently of the button's hit area.
+export default function Icon({ name, size = 18 }: { name: keyof typeof paths; size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}

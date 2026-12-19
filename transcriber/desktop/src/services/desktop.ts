@@ -9,7 +9,6 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { listen } from '@tauri-apps/api/event';
 import type { Configuration, Operation, Progress, Result } from '../domain/transcription';
-import { outputName } from '../domain/transcription';
 
 const scenario = import.meta.env.DEV ? new URLSearchParams(location.search).get('scenario') : null;
 const fixture = scenario
@@ -60,18 +59,26 @@ export async function cancel(): Promise<void> {
   return invoke('cancel_operation');
 }
 
-// Save only after a native destination selection; cancellation preserves the result.
-export async function saveTranscript(input: string, text: string): Promise<boolean> {
-  if (fixture) return (await fixture).saveTranscript(text);
-  const selected = await save({
-    title: 'Save transcription',
-    defaultPath: outputName(input),
-    filters: [{ name: 'Text', extensions: ['txt'] }],
-  });
-  if (!selected) return false;
-  const path = selected.endsWith('.txt') ? selected : `${selected}.txt`;
-  await invoke('save_transcript', { path, text });
-  return true;
+export type ExportResult = { saved: string } | { conflict: string };
+
+// Normalize the final suffix before checking for collisions, including manual saves.
+export async function saveTranscript(
+  target: string,
+  text: string,
+  policy: 'number' | 'ask' | 'replace',
+  manual = false,
+): Promise<ExportResult | null> {
+  if (fixture) return (await fixture).saveTranscript(target, text, policy, manual);
+  const choice = manual
+    ? await save({
+        title: 'Save transcription',
+        defaultPath: target,
+        filters: [{ name: 'Text', extensions: ['txt'] }],
+      })
+    : target;
+  if (!choice) return null;
+  const path = /\.txt$/i.test(choice) ? choice : choice + '.txt';
+  return invoke('save_transcript', { path, text, policy });
 }
 
 // Folder opening remains a native action, outside the renderer filesystem boundary.
@@ -118,4 +125,44 @@ export async function close(): Promise<void> {
   if (fixture) return;
   await invoke('shutdown');
   await getCurrentWindow().destroy();
+}
+
+// Fixtures persist preferences only within their own browser origin.
+export async function preferences(value?: string): Promise<string | null> {
+  if (fixture) {
+    if (value) localStorage.setItem('test-settings', value);
+    return localStorage.getItem('test-settings');
+  }
+  requireNative();
+  return invoke('preferences', { value });
+}
+
+// Resolve localized Documents paths through the OS.
+export async function documentsFolder(): Promise<string> {
+  if (fixture) return '/fixture/Documents/Straggler Transcriber';
+  return invoke('documents_folder');
+}
+
+// A cancelled folder picker preserves the prior selection.
+export async function chooseFolder() {
+  if (fixture) return '/fixture/My transcripts';
+  return open({ directory: true, title: 'Choose output folder' });
+}
+
+// Only act on a path returned by the completed export.
+export async function openExport(path: string, reveal: boolean) {
+  if (fixture) return;
+  await invoke('open_export', { path, reveal });
+}
+
+// A clipboard failure never changes the saved state.
+export async function copyText(text: string) {
+  if (!navigator.clipboard)
+    throw new Error('Clipboard unavailable. Select the transcript and copy it manually.');
+  await navigator.clipboard.writeText(text);
+}
+
+// Open only one of the two fixed project links in the system browser.
+export async function projectPage(guide: boolean) {
+  if (!fixture) await invoke('project_page', { guide });
 }

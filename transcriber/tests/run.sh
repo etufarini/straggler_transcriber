@@ -36,6 +36,7 @@ fi
 if [[ "$suite" == runtime || "$suite" == all ]]; then
     require_tools cargo
     [[ -x ../engine/.venv/bin/python ]] || { printf 'Run npm ci to prepare the internal Python engine.\n' >&2; exit 1; }
+    ../engine/.venv/bin/python -I ../tests/test_candidate.py
     ../engine/.venv/bin/python -m unittest discover -s ../engine -p 'test_*.py' -v
     cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
     cargo clippy --locked --manifest-path src-tauri/Cargo.toml --no-default-features --all-targets -- -D warnings

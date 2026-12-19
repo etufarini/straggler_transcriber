@@ -176,6 +176,16 @@ try {
         path.join(evidence, 'desktop.png'),
         Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
       );
+      await click('Settings');
+      await click('Output');
+      await until(
+        () => evaluate('!!document.querySelector("[role=switch]")'),
+        'output preferences',
+      );
+      await writeFile(
+        path.join(evidence, 'desktop-settings.png'),
+        Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
+      );
     } else {
       assert.match(
         await evaluate('document.querySelector("[role=alert]")?.textContent'),
@@ -204,9 +214,28 @@ try {
       'native drop',
     );
     await click('Start transcription');
+    await status('Transcription saved');
+    const adjacent = media.slice(0, -4) + '.txt';
+    assert.equal(await readFile(adjacent, 'utf8'), 'Native fixture transcription.\n');
+    await click('Start transcription');
+    await status('Transcription saved');
+    assert.equal(
+      await readFile(media.slice(0, -4) + ' (2).txt', 'utf8'),
+      'Native fixture transcription.\n',
+    );
+    await click('Settings');
+    await click('Output');
+    await evaluate('document.querySelector("[role=switch]").click()');
+    await click('Apply changes');
+    await until(() => evaluate('!!document.querySelector(".output")'), 'applied preferences');
+    await click('Start transcription');
     await status('Transcription complete');
     const output = path.join(stage, 'result.txt');
-    await invoke('save_transcript', { path: output, text: 'Native fixture transcription.' });
+    await invoke('save_transcript', {
+      path: output,
+      policy: 'ask',
+      text: 'Native fixture transcription.',
+    });
     assert.equal(await readFile(output, 'utf8'), 'Native fixture transcription.\n');
     const slow = path.join(stage, 'slow recording.mp4');
     await writeFile(slow, 'synthetic media');

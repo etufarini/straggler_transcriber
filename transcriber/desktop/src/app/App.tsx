@@ -12,6 +12,11 @@ import InputPanel from '../features/transcription/InputPanel';
 import ModelPanel from '../features/models/ModelPanel';
 import Confirmation from '../components/Confirmation';
 
+import Settings, { type Page } from '../features/settings/Settings';
+import ResultPanel, { type Transcript } from '../features/transcription/ResultPanel';
+import Icon from '../components/Icon';
+import { defaults, destination, readPreferences, type Preferences } from '../domain/output';
+
 interface Decision {
   title: string;
   message: string;
@@ -25,8 +30,28 @@ export default function App() {
   const [input, setInput] = useState<string | null>(null);
   const [preset, setPreset] = useState<Preset>('Standard');
   const [language, setLanguage] = useState<Language>('it');
-  const [text, setText] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [preferences, setPreferences] = useState(defaults);
+  const [documents, setDocuments] = useState('');
+  const [settings, setSettings] = useState<Page | null>(null);
+  const [result, setResult] = useState<Transcript | null>(null);
+  const [running, setRunning] = useState(false);
+  const [time, setTime] = useState(() => new Date());
+  const target = input ? destination(input, preferences, language, documents, time) : '';
+  const unsaved = result && !result.saved;
+  const shortcut = useRef<(manual: boolean) => void>(() => {});
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  // Load the localized destination before committing a preference change.
+  async function configure(next: Preferences, persist: boolean) {
+    if (next.location === 'documents') setDocuments(await desktop.documentsFolder());
+    if (persist) await desktop.preferences(JSON.stringify(next));
+    setPreferences(next);
+    if (!input || next.preset !== preferences.preset) setPreset(next.preset);
+    if (!input || next.language !== preferences.language) setLanguage(next.language);
+    setSettings(null);
+    setError('');
+  }
+
   const [busy, setBusy] = useState(true);
   const [stopping, setStopping] = useState(false);
   const [percent, setPercent] = useState<number | null>(null);
@@ -40,6 +65,10 @@ export default function App() {
   const selectRef = useRef<(path: string) => void>(() => {});
   const closeRef = useRef<() => void>(() => {});
 
+  // Reveal the completed text even on a short window.
+  useEffect(() => {
+    if (result && !busy && !settings) resultRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [result, settings, busy]);
   // Display actual configuration and release the UI only after engine inspection ends.
   async function refresh() {
     const next = await desktop.configuration();
@@ -59,6 +88,14 @@ export default function App() {
     void Promise.resolve().then(async () => {
       if (disposed) return;
       try {
+        if (desktop.nativeAvailable) {
+          try {
+            await configure(readPreferences(await desktop.preferences()), false);
+          } catch (error) {
+            setPreferences({ ...defaults, automatic: false });
+            report(error);
+          }
+        }
         await refresh();
         if (!disposed) setStatus('Ready');
       } catch (failure) {
@@ -73,11 +110,20 @@ export default function App() {
         }
       }
     });
+    // Handle save shortcuts at window level even when the preview has focus.
+    function key(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        if (!event.repeat) shortcut.current(event.shiftKey);
+      }
+    }
+    window.addEventListener('keydown', key);
     const drops = desktop.watchDrop((path) => selectRef.current(path));
     const closes = desktop.watchClose(() => closeRef.current(), report);
     void drops.catch(report);
     void closes.catch(report);
     return () => {
+      window.removeEventListener('keydown', key);
       disposed = true;
       mounted.current = false;
       void drops.then((dispose) => dispose()).catch(() => {});
@@ -86,22 +132,26 @@ export default function App() {
   }, []);
 
   // Selecting a new file preserves an unsaved result unless the user discards it.
-  function select(path: string) {
-    if (active.current || decision) return;
-    if (!supportedInput(path)) {
+  function select(path: string | null) {
+    if (active.current || decision || settings) return;
+    if (path && !supportedInput(path)) {
       setError('Choose an MP3 or MP4 file.');
       return;
     }
     // Apply selection only after the replacement decision has been resolved.
     function apply() {
       setInput(path);
-      setText('');
-      setSaved(false);
+      setResult(null);
+      setTime(new Date());
+      if (!path || input) {
+        setPreset(preferences.preset);
+        setLanguage(preferences.language);
+      }
       setError('');
       setStatus('Ready');
       setPercent(null);
     }
-    if (text && !saved)
+    if (unsaved)
       setDecision({
         title: 'Replace the unsaved transcription?',
         message:
@@ -124,7 +174,7 @@ export default function App() {
   }
 
   // Own one promise through engine completion and subsequent cache refresh.
-  async function run(action: 'download' | 'transcribe') {
+  async function run(action: 'download' | 'transcribe', model = preset) {
     if (active.current) return;
     active.current = true;
     setBusy(true);
@@ -132,7 +182,10 @@ export default function App() {
     setError('');
     setPercent(null);
     setStatus(action === 'download' ? 'Downloading model…' : 'Starting transcription…');
-    const request = { action, preset, language, input };
+    setRunning(true);
+    const started = new Date();
+    if (action === 'transcribe') setTime(started);
+    const request = { action, preset: model, language, input };
     // Keep the current result until a replacement succeeds, including cancellation/errors.
     async function execute() {
       try {
@@ -144,10 +197,16 @@ export default function App() {
         });
         if (action === 'transcribe') {
           if (!result.text) throw new Error('The engine returned no transcription.');
-          setText(result.text);
-          setSaved(false);
+          setRunning(false);
+          const completed = {
+            text: result.text,
+            target: destination(input!, preferences, language, documents, started),
+            automatic: false,
+          };
+          setResult(completed);
           setPercent(100);
           setStatus('Transcription complete');
+          if (preferences.automatic) await write(completed, false);
         } else {
           await refresh();
           setStatus('Model downloaded and ready');
@@ -160,6 +219,7 @@ export default function App() {
           setStatus('Operation failed');
         }
       } finally {
+        setRunning(false);
         active.current = false;
         if (mounted.current && !closing.current) {
           setBusy(false);
@@ -173,7 +233,7 @@ export default function App() {
 
   // Explicit replacement confirmation protects the existing unsaved result.
   function start() {
-    if (text && !saved)
+    if (unsaved)
       setDecision({
         title: 'Replace the unsaved transcription?',
         message:
@@ -196,29 +256,56 @@ export default function App() {
     }
   }
 
-  // Save errors keep the text available for another destination or a later retry.
-  async function save() {
-    if (!input || active.current) return;
+  // The original target stays attached to the completed recording across retries.
+  async function write(item: Transcript, manual: boolean, replace?: string) {
+    try {
+      const response = await desktop.saveTranscript(
+        replace ?? item.target,
+        item.text,
+        replace ? 'replace' : manual ? 'ask' : preferences.collision,
+        manual,
+      );
+      if (!response) return;
+      if ('conflict' in response) {
+        if (closing.current) return;
+        setDecision({
+          title: 'Replace existing TXT?',
+          message:
+            response.conflict +
+            ' already exists. Cancel to keep it and choose Save TXT for another name.',
+          label: 'Replace file',
+          action: () => void save(false, item, response.conflict),
+        });
+        return;
+      }
+      setResult({ ...item, saved: response.saved, automatic: !manual && !replace, failed: false });
+      setStatus('Transcription saved');
+    } catch (error) {
+      if (!item.saved) {
+        setResult({ ...item, failed: true });
+        setStatus('Transcription complete · not saved');
+      }
+      report(error);
+    }
+  }
+
+  // Keep an outstanding native dialog or write inside the shutdown boundary.
+  async function save(manual: boolean, item = result, replace?: string) {
+    if (!item || active.current || settings) return;
     active.current = true;
     setBusy(true);
     setError('');
-    // Keep export lifetime visible to shutdown, including a pending native save dialog.
-    async function exportText() {
-      try {
-        if (await desktop.saveTranscript(input!, text)) {
-          setSaved(true);
-          setStatus('Transcription saved');
-        }
-      } catch (failure) {
-        report(failure);
-      } finally {
-        active.current = false;
-        if (!closing.current) setBusy(false);
-      }
+    pending.current = write(item, manual, replace);
+    try {
+      await pending.current;
+    } finally {
+      active.current = false;
+      if (!closing.current) setBusy(false);
     }
-    pending.current = exportText();
-    await pending.current;
   }
+  shortcut.current = (manual) => {
+    if (!decision && result) void save(manual || !!result.saved || !preferences.automatic);
+  };
 
   // Native shutdown waits for the active invocation before destroying the window.
   async function finishClose() {
@@ -237,7 +324,7 @@ export default function App() {
   }
 
   closeRef.current = () => {
-    if (active.current || (text && !saved))
+    if (active.current || unsaved)
       setDecision({
         title: 'Close Straggler Transcriber?',
         message: active.current
@@ -274,6 +361,16 @@ export default function App() {
           <h1>Straggler Transcriber</h1>
           <p>Transcribe on your computer. Your recordings stay here.</p>
         </div>
+        {!settings && (
+          <button
+            className="settings-button"
+            disabled={busy || !desktop.nativeAvailable}
+            onClick={() => setSettings('Transcription')}
+          >
+            <Icon name="settings" />
+            Settings
+          </button>
+        )}
       </header>
       {desktop.simulated && (
         <aside className="notice">
@@ -285,23 +382,53 @@ export default function App() {
           Interface preview · open the desktop application to transcribe local files.
         </aside>
       )}
-      <InputPanel
-        input={input}
-        preset={preset}
-        language={language}
-        disabled={busy || !desktop.nativeAvailable}
-        onChoose={() => void choose()}
-        onPreset={setPreset}
-        onLanguage={setLanguage}
-      />
-      <ModelPanel
-        config={config}
-        preset={preset}
-        busy={busy}
-        onDownload={() => void run('download')}
-        onCheck={() => void retry()}
-        onOpen={() => void desktop.openModelFolder().catch(report)}
-      />
+      {settings ? (
+        <Settings
+          preferences={preferences}
+          initial={settings}
+          input={input}
+          busy={busy}
+          config={config}
+          onApply={(next) => configure(next, true)}
+          onBack={() => setSettings(null)}
+          onCheck={() => void retry()}
+          onDownload={(model) => void run('download', model)}
+          report={report}
+        />
+      ) : (
+        <>
+          <InputPanel
+            input={input}
+            preset={preset}
+            language={language}
+            disabled={busy || !desktop.nativeAvailable}
+            onChoose={() => void choose()}
+            onPreset={setPreset}
+            onLanguage={setLanguage}
+          />
+          <ModelPanel
+            config={config}
+            preset={preset}
+            busy={busy}
+            onDownload={() => void run('download')}
+            onCheck={() => void retry()}
+            onOpen={() => void desktop.openModelFolder().catch(report)}
+          />
+          {input && (
+            <div className="output line">
+              <div>
+                <strong>
+                  {preferences.automatic ? 'Save automatically' : 'Save manually'} · TXT
+                </strong>
+                <p className="file-path">{target}</p>
+              </div>
+              <button className="text-button" disabled={busy} onClick={() => setSettings('Output')}>
+                Change…
+              </button>
+            </div>
+          )}
+        </>
+      )}
       {error && (
         <section className="error" role="alert">
           <strong>Couldn’t complete the action</strong>
@@ -316,35 +443,43 @@ export default function App() {
           </button>
         </section>
       )}
-      <div className="actions primary-actions">
-        <button
-          className="primary"
-          disabled={busy || !input || !config?.models[preset]}
-          onClick={start}
-        >
-          Start transcription
-        </button>
-        <button className="danger" disabled={!busy || stopping} onClick={() => void stop()}>
-          {stopping ? 'Stopping…' : 'Stop'}
-        </button>
-        <button disabled={busy || !text} onClick={() => void save()}>
-          Save TXT
-        </button>
-      </div>
+      {(!settings || running) && (
+        <div className="actions primary-actions">
+          {!settings && (
+            <button
+              className="primary"
+              disabled={busy || !input || !config?.models[preset]}
+              onClick={start}
+            >
+              <Icon name="play" />
+              Start transcription
+            </button>
+          )}
+          {running && (
+            <button className="danger" disabled={stopping} onClick={() => void stop()}>
+              <Icon name="stop" />
+              {stopping ? 'Stopping…' : 'Stop'}
+            </button>
+          )}
+        </div>
+      )}
       <section className="progress-area" aria-label="Operation progress" aria-busy={busy}>
         <p role="status">{status}</p>
-        <progress
-          aria-label="Transcription progress"
-          max="100"
-          value={percent ?? (busy ? undefined : text ? 100 : 0)}
-        />
+        {busy && (
+          <progress aria-label="Transcription progress" max="100" value={percent ?? undefined} />
+        )}
       </section>
-      {text && (
-        <p className="result-note">
-          {saved
-            ? 'Your transcription has been saved.'
-            : 'Your transcription is ready. Save TXT to keep a copy.'}
-        </p>
+      {!settings && result && (
+        <div ref={resultRef}>
+          <ResultPanel
+            key={time.getTime()}
+            result={result}
+            busy={busy}
+            save={(manual) => void save(manual)}
+            reset={() => select(null)}
+            report={report}
+          />
+        </div>
       )}
       <footer>Local transcription · Model downloads require an internet connection.</footer>
       {decision && (

@@ -140,13 +140,15 @@ fn exports_utf8_atomically_and_reports_storage_errors() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("recording.txt");
     fs::write(&path, "previous").unwrap();
-    transcriber::files::save_text(&path, "caffè ☕").unwrap();
+    transcriber::files::export(&path, "caffè ☕", transcriber::files::Conflict::Replace).unwrap();
     assert_eq!(fs::read_to_string(&path).unwrap(), "caffè ☕\n");
-    assert!(
-        transcriber::files::save_text(&directory.path().join("missing/result.txt"), "text")
-            .is_err()
-    );
-    assert!(transcriber::files::save_text(&path, "").is_err());
+    assert!(transcriber::files::export(
+        &directory.path().join("missing/result.txt"),
+        "text",
+        transcriber::files::Conflict::Replace
+    )
+    .is_err());
+    assert!(transcriber::files::export(&path, "", transcriber::files::Conflict::Replace).is_err());
     assert_eq!(fs::read_to_string(&path).unwrap(), "caffè ☕\n");
     assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 1);
 }

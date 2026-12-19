@@ -1,5 +1,15 @@
 # Straggler Transcriber development instructions
 
+## Instruction stability
+
+Keep these instructions specific to the product. Preserve approved safeguards
+when adapting conventions from Straggler. Do not copy unrelated chat features.
+
+## Working directory and branch
+
+Work from the repository root. Check the current branch and uncommitted changes
+first. Keep user changes intact and separate development from release approval.
+
 ## Purpose and boundaries
 
 Straggler Transcriber is a local MP3/MP4 transcription application using
@@ -27,7 +37,7 @@ Do not retain commented-out code or stale TODO/FIXME notes. After development,
 remove redundant code/dependencies within the approved scope, report cleanup,
 and explain any necessary complexity. Keep builds warning-free.
 
-## Repository structure
+## Architecture and compatibility
 
 Keep the visible root limited to README.md, AGENTS.md, LICENSE and transcriber/.
 Keep desktop code in transcriber/desktop/, Python engine/CLI in transcriber/engine/,
@@ -43,7 +53,7 @@ protocol only; stderr is diagnostics. Start programs directly with argument arra
 never shell commands. Resolve packaged resources independently of the working
 directory. Introduce platform modules only for actual platform differences.
 
-## Configuration and compatibility
+### Configuration and compatibility
 
 Preserve preset/model/decoding mappings and CLI flags. Share owning definitions
 with frontend fixtures rather than copying rules. Validate at native and engine
@@ -65,7 +75,26 @@ Fixtures are development-only, visibly labelled and excluded from release assets
 Preserve keyboard access, focus, contrast and reduced motion. Keep the interface
 focused on choosing a file/options, preparing a model, transcribing and saving.
 
-## Development and distribution
+Automatic TXT saving defaults to the recording directory. Show the proposed
+destination before starting and the committed path afterwards. Keep both files
+on collision unless replacement was confirmed. Retain the preview on errors.
+Keep preferences separate from recordings and transcript content.
+
+## Design system and accessibility
+
+Use Straggler's dark palette, a 32 px desktop brand mark, 20 px title,
+13 px labels, 8 px control radii, 14 px chevrons and 16–20 px action icons.
+Reuse local Select and Icon components. Preserve keyboard selection, visible
+focus, accessible labels, reduced motion and legibility at minimum window size.
+
+## Cybersecurity
+
+Use pinned dependencies, verify bundled resources and keep credentials out of
+logs, fixtures, packages and screenshots. Limit external open actions to project
+links and validated files or folders. Treat filenames as data. Never load
+remote scripts or allow model downloads as a side effect of transcription.
+
+## Development and dependencies
 
 Use installed Node/npm, Rust, Python and platform prerequisites. The local flow is
 npm --prefix transcriber/desktop ci followed by npm --prefix transcriber/desktop
@@ -101,17 +130,33 @@ run clean. Clean only src-tauri/target, ignoring external target overrides. Pres
 Python environments, models, user data, npm dependencies, evidence and packaging
 candidates. Do not immediately rebuild or clean between dependent CI checks.
 
-## Documentation and releases
+## Documentation and website
 
 Follow Straggler's README structure: introduction and human-maintainer principle,
 availability/requirements, run from source, first launch, and a link to the guide.
-Keep architecture, CLI, development, data, troubleshooting and packaging in
-transcriber/docs/guide.md. The desktop README documents commands and test contracts.
+Use transcriber/docs/guide.md as the index to focused task and reference pages.
+Keep the static Pages source under transcriber/site/ with relative local assets.
+Check source links against main and obtain approval before deploying gh-pages.
+The desktop README documents commands and test contracts.
 Use real screenshots without fabricated readiness/transcriptions or private paths.
-Keep the existing product identity. main is development; merging does not publish.
+Keep the existing product identity.
+
+## Packaging and releases
+
+Align version metadata and lockfiles. Verify packages for each target,
+the complete inventory and SHA256SUMS before release. Update the changelog.
+Use annotated straggler-transcriber-vX.Y.Z tags for approved Tauri releases.
+Update public download links only after verifying published assets.
+main is development; merging does not publish.
 Do not advertise Tauri packages before publication. Preserve existing tags/releases.
 Approve the exact version, candidate SHA and notes before tagging/publishing.
 Do not delete remote branches without approval.
+
+## Repository references
+
+Use README.md for first launch, transcriber/desktop/README.md for commands,
+transcriber/docs/guide.md for tasks and transcriber/docs/packaging-and-releases.md
+for the release checklist. The sibling project is https://github.com/etufarini/straggler.
 
 ## Approval
 

@@ -30,3 +30,23 @@ describe('media boundaries', () => {
     });
   });
 });
+
+import { defaults, destination, readPreferences } from '../src/domain/output';
+it('uses local time and never changes the input extension inside folders', () => {
+  const now = new Date(2026, 1, 3, 4, 5);
+  expect(destination('/folder.mp3/a.b.mp4', { ...defaults, naming: 'date' }, 'it', '', now)).toBe(
+    '/folder.mp3/a.b - 2026-02-03 04-05.txt',
+  );
+  expect(
+    destination(
+      '/a.mp4',
+      { ...defaults, naming: 'suffix', location: 'documents' },
+      'en',
+      '/Documents/App',
+      now,
+    ),
+  ).toBe('/Documents/App/a - Transcript.txt');
+  expect(() =>
+    readPreferences(JSON.stringify({ ...defaults, location: 'custom', folder: 'relative' })),
+  ).toThrow();
+});

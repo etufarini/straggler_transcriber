@@ -3,8 +3,8 @@
  * Inspect actual native package resources and execute the installed-layout worker
  * with isolated user directories, no model files and a minimal system PATH.
  */
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, realpathSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { verifyEngine } from './prepare-engine.mjs';
@@ -22,7 +22,9 @@ function find(directory, name) {
 
 // A complete candidate must have both the embedded frontend and its frozen engine.
 export function verifyPackage(bundle) {
-  const temporary = mkdtempSync(path.join(tmpdir(), 'transcriber-install-'));
+  // Tauri rejects executable paths through macOS /var symlinks.
+  const temporary = realpathSync(mkdtempSync(path.join(tmpdir(), 'transcriber-install-')));
+  let mounted;
   try {
     let root;
     if (process.platform === 'linux') {
@@ -42,7 +44,23 @@ export function verifyPackage(bundle) {
       if (extraction.status !== 0) throw new Error('Could not extract the Debian package.');
       root = temporary;
     } else {
-      const apps = find(bundle, 'Straggler Transcriber.app');
+      // A DMG-only build removes the intermediate app. Verify the distributed payload.
+      const images = find(bundle, 'dmg').flatMap((directory) =>
+        readdirSync(directory)
+          .filter((name) => name.endsWith('.dmg'))
+          .map((name) => path.join(directory, name)),
+      );
+      if (images.length > 1) throw new Error('Expected only one disk image.');
+      if (images.length) {
+        const mount = path.join(temporary, 'image');
+        execFileSync(
+          'hdiutil',
+          ['attach', '-readonly', '-nobrowse', '-mountpoint', mount, images[0]],
+          { stdio: 'inherit' },
+        );
+        mounted = mount;
+      }
+      const apps = find(mounted ?? bundle, 'Straggler Transcriber.app');
       if (apps.length !== 1) throw new Error('Expected exactly one macOS application candidate.');
       root = apps[0];
     }
@@ -65,6 +83,7 @@ export function verifyPackage(bundle) {
     console.log(check.stdout.trim());
     console.log('Verified native package with its actual installed resource layout.');
   } finally {
+    if (mounted) execFileSync('hdiutil', ['detach', mounted], { stdio: 'inherit' });
     rmSync(temporary, { recursive: true, force: true });
   }
 }

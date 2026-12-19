@@ -155,3 +155,22 @@ See the [packaging guide](../docs/guide.md#packaging-and-releases). A plain Taur
 build does not prepare the internal engine; `npm run bundle` does. Prepared workers,
 licenses, provenance and native candidates stay under `packaging/generated`.
 Source setup and packaging download code dependencies, never model weights.
+
+For a native release build, use `npm run bundle -- --bundles dmg` on macOS
+or `npm run bundle -- --bundles deb` on Ubuntu. From this directory run
+`../engine/.venv/bin/python packaging/candidate.py stage` after verification.
+Staging requires a fresh `packaging/generated/candidate` directory and checks
+version consistency. Archive prior candidates separately. The optional workflow
+combines artifacts with `candidate.py assemble` and checks their digests.
+See the [release checklist](../docs/packaging-and-releases.md#release-checklist).
+
+## Output and website checks
+
+Browser tests cover keyboard selection, preferences, manual and automatic
+export, collisions, recovery, preview and the static site at phone and desktop
+widths. Native smoke uses a temporary configuration, writes numbered files
+through IPC and exercises manual mode without automating the system picker.
+The real-engine scenario captures both screens with an empty model cache.
+Review the images under `test-results/native/real-engine` before updating
+`../docs/screenshots/` and `../site/assets/desktop.png`. Verify clipboard,
+file-manager integration and OS dialogs separately on each target.

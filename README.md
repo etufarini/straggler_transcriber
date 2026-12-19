@@ -12,7 +12,8 @@ when you ask.
 
 Straggler Transcriber is written for humans to read, maintain, and improve.
 
-[<img src="transcriber/docs/screenshots/desktop.png" alt="Native Straggler Transcriber window with an empty local model cache" width="960">](transcriber/docs/screenshots/desktop.png)
+It belongs to the [Straggler family](https://github.com/etufarini/straggler)
+of local AI desktop applications.
 
 ## Availability and requirements
 
@@ -25,6 +26,10 @@ The desktop targets Ubuntu 24.04+ and macOS 14+, on x86_64 or ARM64, with a
 graphical session. You need enough RAM and disk space for the selected model.
 A GPU is optional. Model downloads require an internet connection; transcription
 uses only local model files. Windows packages are not currently supported.
+
+[<img src="transcriber/docs/screenshots/desktop.png" alt="Native Straggler Transcriber window with an empty local model cache" width="960">](transcriber/docs/screenshots/desktop.png)
+
+*The desktop app on macOS with an empty model cache. No recording is loaded.*
 
 ## Run from source
 
@@ -60,9 +65,14 @@ The next native startup recompiles the removed files.
 2. Choose **Transcription quality** and **Language**. Standard and Italian are the defaults.
 3. If the selected model is missing, select **Download model** and wait for
    **Available locally**. **Open model folder** shows its cache directory.
-4. Select **Start transcription**. **Stop** cancels the current operation.
-5. Select **Save TXT** to save the result. Changing files or closing with an
-   unsaved result asks before discarding it.
+4. Review the TXT destination. **Settings → Output** lets you choose a folder
+   or turn off automatic saving. Check who can access a shared or synced folder.
+5. Select **Start transcription**. **Stop** cancels the current operation.
+6. Find the TXT beside the recording by default. Existing names get numbered
+   copies. Use **Open TXT**, **Show in Finder** on macOS or **Show in Folder** on
+   Linux. If automatic saving is off or fails, use **Save TXT**.
+
+## Models and hardware
 
 On Linux and Apple silicon, **Standard** uses Cohere Transcribe 2 Nano
 (about 870 MiB of weights). **High Accuracy** uses Cohere Transcribe 2
@@ -70,6 +80,13 @@ On Linux and Apple silicon, **Standard** uses Cohere Transcribe 2 Nano
 Intel Macs use Whisper Small and Large V3 respectively. The existing macOS
 cache is reused in place.
 
-See the [user and developer guide](transcriber/docs/guide.md) for the CLI,
-storage, development, tests, packaging and troubleshooting. This project is
-licensed under the [Apache License 2.0](LICENSE).
+## Documentation
+
+- [User and developer guide](transcriber/docs/guide.md)
+- [Saving and finding transcripts](transcriber/docs/transcription.md)
+- [Development commands](transcriber/desktop/README.md)
+- [Changelog](transcriber/docs/CHANGELOG.md)
+
+## License
+
+[Apache License 2.0](LICENSE)

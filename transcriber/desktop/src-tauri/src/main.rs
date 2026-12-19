@@ -64,12 +64,101 @@ async fn shutdown(state: State<'_, Application>) -> Result<()> {
         .map_err(|e| e.to_string())?
 }
 
-// Atomic writing is kept in the runtime so failures can be checked without a GUI.
+// Keep native automation isolated from personal preferences on both platforms.
 #[tauri::command]
-async fn save_transcript(path: PathBuf, text: String) -> Result<()> {
-    tauri::async_runtime::spawn_blocking(move || transcriber::files::save_text(&path, &text))
+fn preferences(app: tauri::AppHandle, value: Option<String>) -> Result<Option<String>> {
+    let directory = preference_directory(&app)?;
+    let path = directory.join("preferences.json");
+    if let Some(data) = value {
+        use std::io::Write;
+        std::fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
+        let mut file = tempfile::NamedTempFile::new_in(directory).map_err(|e| e.to_string())?;
+        file.write_all(data.as_bytes()).map_err(|e| e.to_string())?;
+        file.persist(path).map_err(|e| e.to_string())?;
+        return Ok(None);
+    }
+    match std::fs::read_to_string(path) {
+        Ok(data) => Ok(Some(data)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+// Store only settings in the platform configuration directory.
+fn preference_directory(app: &tauri::AppHandle) -> Result<PathBuf> {
+    #[cfg(all(feature = "native-tests", debug_assertions))]
+    if let Some(home) = std::env::var_os("TRANSCRIBER_TEST_CACHE") {
+        return Ok(PathBuf::from(home).with_file_name("test-settings"));
+    }
+    app.path().app_config_dir().map_err(|e| e.to_string())
+}
+
+// Resolve the OS Documents directory only when explicitly selected.
+#[tauri::command]
+fn documents_folder(app: tauri::AppHandle) -> Result<PathBuf> {
+    Ok(app
+        .path()
+        .document_dir()
+        .map_err(|e| e.to_string())?
+        .join("Straggler Transcriber"))
+}
+
+// Only create the managed Documents subfolder. A missing custom mount must fail.
+#[tauri::command]
+async fn save_transcript(
+    app: tauri::AppHandle,
+    path: PathBuf,
+    text: String,
+    policy: transcriber::files::Conflict,
+) -> Result<transcriber::files::Export> {
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Ok(folder) = documents_folder(app) {
+            if path.parent() == Some(folder.as_path()) {
+                std::fs::create_dir_all(folder)
+                    .map_err(|e| format!("Cannot create the output folder: {e}"))?;
+            }
+        }
+        transcriber::files::export(&path, &text, policy)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+// Opening an editor or revealing an item must never block the webview.
+#[tauri::command]
+async fn open_export(path: PathBuf, reveal: bool) -> Result<()> {
+    tauri::async_runtime::spawn_blocking(move || transcriber::files::open_export(&path, reveal))
         .await
         .map_err(|e| e.to_string())?
+}
+
+// Keep the About screen limited to project resources in the external browser.
+#[tauri::command]
+async fn project_page(guide: bool) -> Result<()> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let url = if guide {
+            "https://github.com/etufarini/straggler_transcriber/blob/main/transcriber/docs/guide.md"
+        } else {
+            "https://github.com/etufarini/straggler_transcriber"
+        };
+        let program = if cfg!(target_os = "macos") {
+            "open"
+        } else {
+            "xdg-open"
+        };
+        if std::process::Command::new(program)
+            .arg(url)
+            .status()
+            .map_err(|e| e.to_string())?
+            .success()
+        {
+            Ok(())
+        } else {
+            Err("Cannot open the project page.".into())
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 // Folder opening is explicit and uses literal arguments without a shell.
@@ -138,6 +227,10 @@ fn engine(app: &tauri::App) -> Result<Engine> {
 
 // Reuse the old macOS cache in place; other platforms use native application data.
 fn cache_directory(app: &tauri::App) -> Result<PathBuf> {
+    #[cfg(all(feature = "native-tests", debug_assertions))]
+    if let Some(directory) = std::env::var_os("TRANSCRIBER_TEST_CACHE") {
+        return Ok(directory.into());
+    }
     #[cfg(target_os = "macos")]
     {
         let legacy =
@@ -147,10 +240,6 @@ fn cache_directory(app: &tauri::App) -> Result<PathBuf> {
         if legacy.is_dir() {
             return Ok(legacy);
         }
-    }
-    #[cfg(all(feature = "native-tests", debug_assertions))]
-    if let Some(directory) = std::env::var_os("TRANSCRIBER_TEST_CACHE") {
-        return Ok(directory.into());
     }
     Ok(app
         .path()
@@ -253,6 +342,10 @@ fn main() {
             perform,
             cancel_operation,
             shutdown,
+            preferences,
+            documents_folder,
+            project_page,
+            open_export,
             save_transcript,
             open_model_folder
         ])

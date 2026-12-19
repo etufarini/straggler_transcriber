@@ -2,6 +2,7 @@
  * ModelPanel.tsx
  * Present the selected model's actual availability and explicit download action.
  */
+import Icon from '../../components/Icon';
 import type { Configuration, Preset } from '../../domain/transcription';
 import { presets } from '../../domain/transcription';
 
@@ -40,6 +41,7 @@ export default function ModelPanel({
         )}
       </div>
       <button disabled={busy || !config} onClick={available ? onCheck : onDownload}>
+        {!available && <Icon name="download" />}
         {available ? 'Check model' : 'Download model'}
       </button>
     </section>
