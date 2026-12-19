@@ -16,9 +16,19 @@ of local AI desktop applications.
 
 ## Availability and requirements
 
-Run the app from source using the commands below. Native packages include the
-internal Python engine. Installed applications need no separate Python service
-or development toolchain.
+### Download 1.0.0
+
+| Platform | Installer |
+| --- | --- |
+| macOS 14+ · Apple silicon | [Download DMG](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/Straggler-Transcriber-1.0.0-macos-arm64.dmg) |
+| Ubuntu 24.04+ · x86-64 | [Download DEB](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/straggler-transcriber_1.0.0_amd64.deb) |
+| Ubuntu 24.04+ · ARM64 | [Download DEB](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/straggler-transcriber_1.0.0_arm64.deb) |
+
+[Release notes](https://github.com/etufarini/straggler_transcriber/releases/tag/straggler-transcriber-v1.0.0) · [SHA256 checksums](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/SHA256SUMS)
+
+The macOS build has an ad hoc signature and is not notarized. macOS may block it.
+The installers include Python and the media decoder. Download a model separately
+in the app on first use. You can also [run from source](#run-from-source).
 
 The desktop targets Ubuntu 24.04+ (x86-64 or ARM64) and macOS 14+ (Apple silicon), with a
 graphical session. You need enough RAM and disk space for the selected model.

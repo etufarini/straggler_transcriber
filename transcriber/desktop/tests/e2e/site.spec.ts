@@ -24,6 +24,13 @@ test('the static landing page works offline at phone and desktop widths', async 
       ),
     ).toBe(true);
   }
+  await page.getByRole('link', { name: 'Download 1.0.0' }).click();
+  await expect(page.locator('#downloads')).toBeInViewport();
+  const assets = page.locator('#downloads a[href*="/releases/download/"]');
+  await expect(assets).toHaveCount(4);
+  for (const suffix of ['macos-arm64.dmg', 'amd64.deb', 'arm64.deb', 'SHA256SUMS']) {
+    await expect(page.locator(`#downloads a[href$="${suffix}"]`)).toHaveCount(1);
+  }
   await page.getByRole('link', { name: 'Run from source' }).click();
   await expect(page.locator('#requirements')).toBeInViewport();
   await expect(page.locator('a[href*="releases/latest"]')).toHaveCount(0);

@@ -1,6 +1,6 @@
 <!--
   index.html
-  Present the source build until approved native downloads are published.
+  Offer verified installers and source instructions for Straggler Transcriber.
 -->
 <!doctype html>
 <html lang="en">
@@ -78,13 +78,9 @@
           Your audio stays on your computer.
         </p>
         <div class="link-row hero-actions">
-          <a class="button button-primary" href="#requirements"
+          <a class="button button-primary" href="#downloads">Download 1.0.0</a>
+          <a class="button button-secondary" href="#requirements"
             >Run from source</a
-          >
-          <a
-            class="button button-secondary"
-            href="https://github.com/etufarini/straggler_transcriber/tree/main"
-            >View on GitHub</a
           >
         </div>
         <p class="hero-note">Free and open source · TXT export</p>
@@ -111,7 +107,8 @@
             <h3>Detect the language</h3>
             <p>
               Auto-detect is on by default for new installations. You can also
-              choose a language for the entire recording with either quality preset.
+              choose a language for the entire recording with either quality
+              preset.
             </p>
             <details class="language-list">
               <summary>All 14 languages</summary>
@@ -134,30 +131,31 @@
       <section class="section site-width" aria-labelledby="archive-title">
         <h2 id="archive-title">Find a transcript later.</h2>
         <p class="section-intro">
-          History is off by default. Turn on <strong>Keep transcript history</strong>
+          History is off by default. Turn on
+          <strong>Keep transcript history</strong>
           in Settings → Storage to save future transcripts on this device.
         </p>
         <div class="features">
           <div class="feature">
             <h3>Search and organize</h3>
             <p>
-              Open Transcripts to search the full text, rename an entry,
-              add a description or tags, and mark favorites.
+              Open Transcripts to search the full text, rename an entry, add a
+              description or tags, and mark favorites.
             </p>
           </div>
           <div class="feature">
             <h3>Export another copy</h3>
             <p>
-              Copy the text or export a new TXT using the current title,
-              even if you’ve moved the original recording.
+              Copy the text or export a new TXT using the current title, even if
+              you’ve moved the original recording.
             </p>
           </div>
           <div class="feature">
             <h3>Delete several at once</h3>
             <p>
               Check individual entries or select all matching results. Confirm
-              once to remove them from the archive. Recordings and exported
-              TXT files stay where they are.
+              once to remove them from the archive. Recordings and exported TXT
+              files stay where they are.
             </p>
           </div>
         </div>
@@ -181,32 +179,72 @@
         </div>
       </section>
       <section
+        id="downloads"
+        class="section site-width"
+        aria-labelledby="download-title"
+      >
+        <h2 id="download-title">Download 1.0.0</h2>
+        <p class="section-intro">
+          The installers include Python and the media decoder. Choose and
+          download a model in the app on first use.
+        </p>
+        <div class="packages">
+          <div class="package">
+            <h3>macOS 14 or later</h3>
+            <p>Apple silicon</p>
+            <div class="link-row package-actions">
+              <a
+                class="button button-primary"
+                href="https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/Straggler-Transcriber-1.0.0-macos-arm64.dmg"
+                >Download DMG</a
+              >
+            </div>
+            <p class="package-note">
+              This build has an ad hoc signature and is not notarized. macOS may
+              block it.
+            </p>
+          </div>
+          <div class="package">
+            <h3>Ubuntu 24.04 or later</h3>
+            <p>Choose your processor architecture.</p>
+            <div class="link-row package-actions">
+              <a
+                class="button button-primary"
+                href="https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/straggler-transcriber_1.0.0_amd64.deb"
+                >DEB · x86-64</a
+              >
+              <a
+                class="button button-primary"
+                href="https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/straggler-transcriber_1.0.0_arm64.deb"
+                >DEB · ARM64</a
+              >
+            </div>
+            <p class="package-note">
+              Both presets run on the CPU. A GPU is optional.
+            </p>
+          </div>
+        </div>
+        <div class="link-row download-details">
+          <a
+            href="https://github.com/etufarini/straggler_transcriber/releases/tag/straggler-transcriber-v1.0.0"
+            >Release notes</a
+          >
+          <a
+            href="https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/SHA256SUMS"
+            >SHA256 checksums</a
+          >
+        </div>
+      </section>
+      <section
         id="requirements"
         class="section site-width"
         aria-labelledby="requirements-title"
       >
         <h2 id="requirements-title">Run from source</h2>
         <p class="section-intro">
-          To run the app from source, you’ll need Node.js,
-          Rust, Python 3.12 or 3.13 and the Tauri development tools.
+          To run the app from source, you’ll need Node.js, Rust, Python 3.12 or
+          3.13 and the Tauri development tools.
         </p>
-        <div class="packages">
-          <div class="package">
-            <h3>macOS 14 or later</h3>
-            <p>Apple silicon</p>
-            <p class="package-note">
-              Use native ARM64 tools. Both Cohere presets run on the CPU.
-            </p>
-          </div>
-          <div class="package">
-            <h3>Ubuntu 24.04 or later</h3>
-            <p>x86-64 and ARM64</p>
-            <p class="package-note">
-              Choose Cohere Transcribe 2 Nano or the larger Transcribe 2 model.
-              A GPU is optional.
-            </p>
-          </div>
-        </div>
         <div class="link-row download-details">
           <a
             class="button button-primary"

@@ -365,6 +365,11 @@ a.button-secondary:hover {
   font-size: 0.9375rem;
 }
 
+.package-actions {
+  gap: 0.75rem;
+  margin-block-start: var(--space-medium);
+}
+
 .download-details {
   margin-block-start: var(--space-wide);
 }
