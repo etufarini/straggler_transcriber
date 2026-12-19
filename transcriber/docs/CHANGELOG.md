@@ -2,6 +2,21 @@
 
 ## 1.0.0
 
+### macOS installer correction
+
+The replacement DMG seals the app resources and signs the embedded Python
+runtime and native libraries ad hoc. The tag and both Ubuntu packages are
+unchanged. If you have the original image, download the DMG again and
+[verify the new copy](packaging-and-releases.md#verify-the-macos-download).
+The app still lacks Developer ID signing and Apple notarization.
+
+| DMG | SHA-256 |
+| --- | --- |
+| Corrected | `3e15f60da58d48d46bec33a28c8a0cbd2a628cf29811774363bd4af43da42bf5` |
+| Superseded | `35695daa74a2d37b6cce657ca36ef50a890329b2f225bd077988acb0a2de1bb3` |
+
+### Features
+
 - Optional local transcript history supports search, sorting, editable titles,
   descriptions, tags, favorites and later TXT export. Enable it in Settings → Storage.
 - Select multiple transcripts or all matching results and delete them with one confirmation.

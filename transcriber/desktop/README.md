@@ -167,7 +167,14 @@ existing Python environments, which can retain packages from earlier releases.
 Check the recorded dependency inventory against the current lock.
 
 For a native release build, use `npm run bundle -- --bundles dmg` on macOS
-or `npm run bundle -- --bundles deb` on Ubuntu. From this directory run
+or `npm run bundle -- --bundles deb` on Ubuntu. Start with a clean output
+directory. Archive prior DMGs before rebuilding. On macOS, the wrapper builds
+the app once, signs the engine and app ad hoc, creates the image and verifies
+the mounted copy. A bare Tauri build skips this release procedure.
+See [macOS verification](../docs/packaging-and-releases.md#verify-the-macos-download)
+for the post-download check and signing limitations.
+
+From this directory run
 `../engine/.venv/bin/python packaging/candidate.py stage` after verification.
 Staging requires a fresh `packaging/generated/candidate` directory and checks
 version consistency. Archive prior candidates separately. The optional workflow
