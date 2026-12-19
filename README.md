@@ -16,10 +16,9 @@ of local AI desktop applications.
 
 ## Availability and requirements
 
-**No Tauri desktop release has been published yet.** Run the current app from
-source using the commands below. Native packages include the internal Python
-engine; installed applications need no separate Python service or development
-toolchain. Older PySide6 releases do not contain this desktop rewrite.
+Run the app from source using the commands below. Native packages include the
+internal Python engine. Installed applications need no separate Python service
+or development toolchain.
 
 The desktop targets Ubuntu 24.04+ (x86-64 or ARM64) and macOS 14+ (Apple silicon), with a
 graphical session. You need enough RAM and disk space for the selected model.

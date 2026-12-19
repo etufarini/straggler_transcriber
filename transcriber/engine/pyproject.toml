@@ -2,7 +2,7 @@
 # Runtime and packaging dependencies for the internal transcription worker.
 [project]
 name = "straggler-transcriber-engine"
-version = "0.1.0"
+version = "1.0.0"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "transformers==5.27.1; sys_platform == 'linux' or (sys_platform == 'darwin' and platform_machine == 'arm64')",

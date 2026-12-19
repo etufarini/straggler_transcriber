@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
 - Optional local transcript history supports search, sorting, editable titles,
   descriptions, tags, favorites and later TXT export. Enable it in Settings → Storage.
@@ -18,7 +18,3 @@
   copies. Choose a different location or manual saving in Settings.
 - Preview and copy the text, open the TXT or reveal it in the file manager.
 - Native package candidates include the worker and dependency information.
-
-## [0.0.1](https://github.com/etufarini/straggler_transcriber/releases/tag/0.0.1)
-
-Historical macOS application distributed as a ZIP.

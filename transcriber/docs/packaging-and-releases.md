@@ -56,8 +56,8 @@ Approve an exact version, commit SHA and notes before publishing a Tauri release
    and notes before creating the annotated `straggler-transcriber-vX.Y.Z` tag
    and GitHub Release. Attach only the reviewed installers and checksum file.
 5. Verify the public assets before adding download links to README and Pages.
-   Keep the historical `0.0.1` tag and ZIP unchanged. Never move a published
-   tag or replace an installer in place.
+   Never move a published tag or replace an installer in place. Removing any
+   historical release requires explicit approval for that release and its assets.
 
 ## GitHub Pages
 

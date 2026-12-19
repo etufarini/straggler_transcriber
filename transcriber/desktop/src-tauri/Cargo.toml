@@ -2,7 +2,7 @@
 # Keep the process/storage runtime testable without native window dependencies.
 [package]
 name = "faster-whisper-transcriber"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 rust-version = "1.92"
 

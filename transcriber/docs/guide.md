@@ -14,8 +14,7 @@ the application does not invent fixed hardware requirements.
 Run from source using the [root README](../../README.md#run-from-source). `npm ci` installs code dependencies and
 prepares the internal Python environment. `npm run desktop` opens the application
 and starts the worker automatically when needed. A missing model never blocks
-opening the app. Published older Qt packages are separate from this Tauri rewrite;
-no Tauri release is currently advertised.
+opening the app.
 
 ## Transcribe and save
 
