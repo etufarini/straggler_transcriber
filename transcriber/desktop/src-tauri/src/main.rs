@@ -355,7 +355,17 @@ fn main() {
     }
     let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
     #[cfg(all(feature = "native-tests", debug_assertions))]
-    let builder = builder.plugin(tauri_plugin_wdio_webdriver::init());
+    let builder = builder
+        .plugin(tauri_plugin_wdio_webdriver::init())
+        .on_page_load(|view, payload| {
+            // The driver can listen before WebKit has replaced its blank document.
+            if view.label() == "main"
+                && payload.url().scheme() != "about"
+                && matches!(payload.event(), tauri::webview::PageLoadEvent::Finished)
+            {
+                eprintln!("Native test document loaded");
+            }
+        });
     let app = builder
         .setup(|app| {
             let runtime = engine(app)

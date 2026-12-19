@@ -157,6 +157,8 @@ function exited(pid) {
 try {
   await until(async () => {
     if (app.exitCode !== null) throw new Error(`Native app exited during startup: ${log}`);
+    // Session creation itself evaluates JavaScript, so wait for the real document first.
+    if (!log.includes('Native test document loaded')) return false;
     try {
       return (await request('GET', '/status')).ready;
     } catch (error) {
