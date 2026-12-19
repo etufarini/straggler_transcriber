@@ -5,6 +5,7 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, realpathSync, readdirSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { verifyEngine } from './prepare-engine.mjs';
@@ -44,25 +45,25 @@ export function verifyPackage(bundle) {
       if (extraction.status !== 0) throw new Error('Could not extract the Debian package.');
       root = temporary;
     } else {
-      // A DMG-only build removes the intermediate app. Verify the distributed payload.
+      // Verify the distributed app independently of the build directory.
       const images = find(bundle, 'dmg').flatMap((directory) =>
         readdirSync(directory)
           .filter((name) => name.endsWith('.dmg'))
           .map((name) => path.join(directory, name)),
       );
-      if (images.length > 1) throw new Error('Expected only one disk image.');
-      if (images.length) {
-        const mount = path.join(temporary, 'image');
-        execFileSync(
-          'hdiutil',
-          ['attach', '-readonly', '-nobrowse', '-mountpoint', mount, images[0]],
-          { stdio: 'inherit' },
-        );
-        mounted = mount;
-      }
-      const apps = find(mounted ?? bundle, 'Straggler Transcriber.app');
+      if (images.length !== 1) throw new Error('Expected exactly one disk image.');
+      const mount = path.join(temporary, 'image');
+      execFileSync(
+        'hdiutil',
+        ['attach', '-readonly', '-nobrowse', '-mountpoint', mount, images[0]],
+        { stdio: 'inherit' },
+      );
+      mounted = mount;
+      const apps = find(mounted, 'Straggler Transcriber.app');
       if (apps.length !== 1) throw new Error('Expected exactly one macOS application candidate.');
       root = apps[0];
+      const verifier = fileURLToPath(new URL('./macos.py', import.meta.url));
+      execFileSync('python3', [verifier, root], { stdio: 'inherit' });
     }
     const engines = find(root, 'transcriber-engine');
     if (engines.length !== 1)
