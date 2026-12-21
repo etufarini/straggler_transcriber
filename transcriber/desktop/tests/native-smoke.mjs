@@ -121,6 +121,18 @@ async function drop(input) {
   });
 }
 
+// Saving preferences crosses IPC. Wait for the main action before the next click.
+async function applySettings() {
+  await click('Apply changes');
+  await until(
+    () =>
+      evaluate(
+        `[...document.querySelectorAll('button:enabled')].some(button => button.textContent === 'Start transcription')`,
+      ),
+    'Start transcription enabled after saving settings',
+  );
+}
+
 // Keep DOM actions tied to visible labels rather than implementation-specific handlers.
 async function click(label) {
   assert.equal(
@@ -230,7 +242,7 @@ try {
     await click('Settings');
     await click('Storage');
     await evaluate('document.querySelector("[role=switch]").click()');
-    await click('Apply changes');
+    await applySettings();
     await click('Start transcription');
     await status('Transcription saved');
     const adjacent = media.slice(0, -4) + '.txt';
@@ -252,7 +264,7 @@ try {
     await click('Settings');
     await click('Storage');
     await evaluate('document.querySelector("[role=switch]").click()');
-    await click('Apply changes');
+    await applySettings();
     await click('Start transcription');
     await status('Transcription saved');
     assert.equal(
@@ -262,7 +274,7 @@ try {
     await click('Settings');
     await click('Output');
     await evaluate('document.querySelector("[role=switch]").click()');
-    await click('Apply changes');
+    await applySettings();
     await until(() => evaluate('!!document.querySelector(".output")'), 'applied preferences');
     await click('Start transcription');
     await status('Transcription complete');
