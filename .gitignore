@@ -1,3 +1,6 @@
+# Local delegation preferences
+/.local-delegation.json
+
 # Local dependencies, generated builds and Python environments.
 node_modules/
 dist/
