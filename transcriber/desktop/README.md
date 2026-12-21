@@ -61,7 +61,7 @@ focus checks. All ordinary checks need no models, GPU or inference service.
 
 | Suite | Checks |
 | --- | --- |
-| `common` | Bash syntax/ShellCheck, Python source syntax, production fixture exclusion |
+| `common` | Bash syntax/ShellCheck, Python source syntax, production fixture exclusion and Git-based CI scope tests |
 | `frontend` | Format, lint, TypeScript/build and frontend unit tests |
 | `runtime` | Python engine tests, rustfmt, denied Clippy warnings and Rust integration tests |
 | `browser` | WebKit renderer interactions with labelled fake services |
@@ -87,6 +87,25 @@ evidence under `test-results/` and uses three jobs: shared Linux renderer checks
 native Linux and native macOS. Native tests run the copied application from a
 temporary directory. Real OS file-picker interaction, macOS signing/permissions
 and actual transcription remain platform/integration checks.
+
+### CI scope
+
+Each job checks the diff before installing dependencies. For changes limited to
+`AGENTS.md`, the root and desktop READMEs and Markdown under `transcriber/docs/`,
+only the shared Linux job runs the common checks. The same applies to adding
+or removing the exact `/.local-delegation.json` rule in the root `.gitignore`
+with or without the standard comment and blank line. The three jobs still
+start in parallel, so native runners incur checkout and selection time.
+
+Preview a committed diff from the repository root with
+`python3 -I transcriber/tests/ci_scope.py --base "$(git rev-parse origin/main)"`.
+PRs compare the test merge with its base. Pushes compare against the previous
+main tip. Manual runs, missing history and unknown changes run all three suites.
+The isolated Git fixture in `common` checks mixed changes and rule content that
+path filters cannot distinguish. It adds no jobs or native launches.
+
+The native smoke test waits for Start transcription to become available after
+saving settings over IPC before checking the resulting transcript and exports.
 
 ## Worker and fixture contracts
 

@@ -25,6 +25,7 @@ if [[ "$suite" == common || "$suite" == all ]]; then
     if command -v shellcheck >/dev/null; then shellcheck "$runner"; else printf 'SKIP: ShellCheck is not installed.\n'; fi
     require_tools python3
     python3 -I ../tests/check_repository.py
+    python3 -I ../tests/test_ci_scope.py
 fi
 if [[ "$suite" == frontend || "$suite" == all ]]; then
     require_tools npm
