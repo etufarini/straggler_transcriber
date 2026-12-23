@@ -8,6 +8,10 @@
   inference dependencies. On macOS use native ARM64 tools on Apple silicon.
 - **No audio stream or decoding failed** — check that your recording contains
   a playable audio track. MP4 files containing only video cannot be transcribed.
+- **Cannot safely recover damaged audio** — the damage is too extensive or
+  its duration cannot be verified. Try exporting a fresh MP3 or MP4 from the
+  source. Some players skip damaged sections during playback. See
+  [audio recovery limits](transcription.md#processing).
 - **Download progress is unavailable** — preparation or incomplete size metadata
   can leave the indicator indeterminate. If the connection fails, start the
   download again. The model stays unavailable until verification succeeds.

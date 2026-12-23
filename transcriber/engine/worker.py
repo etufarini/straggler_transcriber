@@ -73,12 +73,15 @@ def execute(request: dict, output) -> dict:
     if snapshot is None:
         raise FileNotFoundError("The selected model is missing or incomplete. Download it first.")
     report("loading", None)
-    audio = decode_audio_for_transcription(Path(request["input"]))
+    audio, replaced_ms = decode_audio_for_transcription(Path(request["input"]))
     text = cohere_engine.transcribe(audio, snapshot, request["language"], None,
                                     lambda value: report("transcribing", value))
     if not text:
         raise RuntimeError("No speech was transcribed from this file.")
-    return {"text": text, "duration": round(len(audio) / AUDIO_SAMPLE_RATE)}
+    result = {"text": text, "duration": round(len(audio) / AUDIO_SAMPLE_RATE)}
+    if replaced_ms:
+        result["replacedAudioMs"] = replaced_ms
+    return result
 
 
 # Keep import noise away from stdout and convert failures to a single terminal event.

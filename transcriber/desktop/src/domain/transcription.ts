@@ -34,6 +34,7 @@ export interface Progress extends DownloadProgress {
 export interface Result {
   text?: string;
   duration?: number;
+  replacedAudioMs?: number;
   available?: boolean;
 }
 

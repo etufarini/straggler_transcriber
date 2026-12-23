@@ -17,6 +17,37 @@ import transcription_core as core
 import worker
 
 
+# Generate synthetic media with real codecs so packet timing comes from the container.
+def write_tone(path, codec, rate, layout, samples_count):
+    import av
+
+    tone = (np.sin(np.arange(samples_count) * (2 * np.pi * 440 / rate)) * 8192).astype(np.int16)
+    samples = tone.reshape(1, -1) if layout == "mono" else np.stack([tone, tone // 2])
+    with av.open(str(path), mode="w") as container:
+        stream = container.add_stream(codec, rate=rate)
+        stream.codec_context.layout = layout
+        frame = av.AudioFrame.from_ndarray(samples, format="s16p", layout=layout)
+        frame.sample_rate = rate
+        frame.pts = 0
+        for packet in stream.encode(frame):
+            container.mux(packet)
+        for packet in stream.encode(None):
+            container.mux(packet)
+
+
+# Zero only the chosen AAC payloads, keeping the MP4 timing and the original bytes intact.
+def damage_packets(original, indices):
+    import av
+
+    with av.open(io.BytesIO(original)) as container:
+        offsets = [(packet.pos, packet.size) for packet in container.demux(audio=0) if packet.size]
+    data = bytearray(original)
+    for index in indices:
+        pos, size = offsets[index]
+        data[pos:pos + size] = bytes(size)
+    return data
+
+
 class EngineTests(unittest.TestCase):
     # Build an isolated, valid envelope shared by protocol boundary cases.
     def request(self, directory, action="inspect"):
@@ -29,24 +60,13 @@ class EngineTests(unittest.TestCase):
 
     # Decode real codec/container bytes to catch incompatible PyAV APIs without weights.
     def test_real_mp3_and_mp4_decode_to_finite_mono_16khz(self):
-        import av
-
         with tempfile.TemporaryDirectory() as temporary:
             for extension, codec, rate, layout in (("mp3", "mp3", 44100, "mono"), ("mp4", "aac", 48000, "stereo")):
                 with self.subTest(extension=extension):
                     path = Path(temporary) / f"tone.{extension}"
-                    tone = (np.sin(np.arange(rate // 4) * (2 * np.pi * 440 / rate)) * 8192).astype(np.int16)
-                    samples = tone.reshape(1, -1) if layout == "mono" else np.stack([tone, tone // 2])
-                    with av.open(str(path), mode="w") as container:
-                        stream = container.add_stream(codec, rate=rate)
-                        stream.codec_context.layout = layout
-                        frame = av.AudioFrame.from_ndarray(samples, format="s16p", layout=layout)
-                        frame.sample_rate = rate
-                        for packet in stream.encode(frame):
-                            container.mux(packet)
-                        for packet in stream.encode(None):
-                            container.mux(packet)
-                    audio = core.decode_audio_for_transcription(path)
+                    write_tone(path, codec, rate, layout, rate // 4)
+                    audio, replaced_ms = core.decode_audio_for_transcription(path)
+                    self.assertEqual(replaced_ms, 0)
                     self.assertEqual(audio.dtype, np.float32)
                     self.assertEqual(audio.ndim, 1)
                     self.assertTrue(np.isfinite(audio).all())
@@ -54,6 +74,60 @@ class EngineTests(unittest.TestCase):
                     self.assertLess(len(audio), core.AUDIO_SAMPLE_RATE // 2)
                     self.assertGreater(float(np.max(np.abs(audio))), 0.05)
                     self.assertLessEqual(float(np.max(np.abs(audio))), 1.0)
+
+    # Damage AAC payloads without changing MP4 timing or relying on a personal recording.
+    def test_isolated_audio_loss(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "damaged audio.mp4"
+            write_tone(path, "aac", 48000, "stereo", 144 * 1024)
+            clean, _ = core.decode_audio_for_transcription(path)
+            original = path.read_bytes()
+            damaged = damage_packets(original, [61])
+            path.write_bytes(damaged)
+            request = dict(self.request(temporary, "transcribe"), input=str(path))
+            with patch.object(worker.cohere_engine, "snapshot_path", return_value=Path(temporary)), \
+                    patch.object(worker.cohere_engine, "transcribe", return_value="example") as infer:
+                result = worker.execute(request, io.StringIO())
+            audio = infer.call_args.args[0]
+            self.assertEqual(result, {"text": "example", "duration": 3, "replacedAudioMs": 21})
+            self.assertEqual(path.read_bytes(), damaged)
+            self.assertEqual(len(audio), len(clean))
+            # Packet zero is encoder priming. Exclude resampler filter edges from silence checks.
+            start = 60 * 1024 // 3
+            np.testing.assert_array_equal(audio[start + 32:start + 300], 0)
+            self.assertGreater(np.max(np.abs(audio[start + 1024:])), 0.05)
+
+            for indices in ([1], [-1], [61, 62], [61, 90]):
+                with self.subTest(damage=indices), self.assertRaisesRegex(ValueError, "Cannot safely recover"):
+                    path.write_bytes(damage_packets(original, indices))
+                    core.decode_audio_for_transcription(path)
+
+    # Eight 64 ms packets stay below one percent of this clip but exceed the absolute cap.
+    def test_cumulative_audio_loss(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "long.mp4"
+            write_tone(path, "aac", 16000, "mono", 850 * 1024)
+            original = path.read_bytes()
+            path.write_bytes(damage_packets(original, range(100, 800, 100)))
+            _, replaced_ms = core.decode_audio_for_transcription(path)
+            self.assertEqual(replaced_ms, 448)
+            path.write_bytes(damage_packets(original, range(100, 801, 100)))
+            with self.assertRaisesRegex(ValueError, "Cannot safely recover"):
+                core.decode_audio_for_transcription(path)
+
+    # A missing or implausible duration must never control a silence allocation.
+    def test_rejects_uncertain_audio_duration(self):
+        import av
+        from fractions import Fraction
+
+        frame = av.AudioFrame(format="fltp", layout="stereo", samples=1024)
+        frame.sample_rate = 48000
+        packet = av.Packet(b"invalid")
+        packet.time_base = Fraction(1, 48000)
+        for duration in (0, -1, 1023, 10**12):
+            packet.duration = duration
+            with self.subTest(duration=duration), self.assertRaisesRegex(ValueError, "Cannot safely recover"):
+                core.silent_frame(packet, frame)
 
     # Inspection cannot initialize weights or download models, even with a missing cache.
     def test_inspection_and_protocol_output(self):

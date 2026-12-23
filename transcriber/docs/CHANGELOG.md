@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Transcription can continue past isolated damaged audio packets. The result
+  shows how much audio was replaced with silence. The recording stays intact.
+
 ## 1.0.0
 
 ### macOS installer correction
