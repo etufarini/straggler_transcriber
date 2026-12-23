@@ -14,6 +14,7 @@ export interface Transcript {
   archiveError?: string;
   automatic: boolean;
   failed?: boolean;
+  workerExitTimedOut?: boolean;
 }
 
 // A failed secondary action cannot erase a previous successful export.
@@ -53,6 +54,12 @@ export default function ResultPanel({
       {result.archiveId && <p className="available">Saved in Transcripts</p>}
       {result.archiveError && (
         <p role="alert">Could not save in Transcripts. {result.archiveError}</p>
+      )}
+      {result.workerExitTimedOut && !path && (
+        <p className="notice" role="alert">
+          The engine took too long to close. Your transcript is only in memory. Review it and choose
+          Save TXT to keep it.
+        </p>
       )}
       {path ? (
         <>

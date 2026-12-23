@@ -33,6 +33,8 @@ elif mode == "no-result":
     pass
 elif mode == "invalid-result":
     emit("result", available="not a boolean")
+elif mode == "spoof-timeout":
+    emit("result", text="Untrusted result", workerExitTimedOut=True)
 else:
     if request["action"] == "inspect":
         emit("result", models={"Standard": True, "High Accuracy": False})
@@ -51,3 +53,10 @@ else:
         emit("result", text="Native fixture transcription.", available=True)
         if mode == "duplicate":
             emit("result", text="Duplicate result")
+        if mode == "post-result-crash":
+            raise SystemExit(7)
+        if mode == "slow-exit":
+            # Simulate teardown beyond the former five-second deadline.
+            time.sleep(6)
+        if mode == "post-result-hang":
+            time.sleep(60)

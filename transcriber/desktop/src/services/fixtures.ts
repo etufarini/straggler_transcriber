@@ -14,6 +14,7 @@ export function createFixture(scenario: string) {
       'ready',
       'missing',
       'failure',
+      'exit-timeout',
       'slow',
       'save-error',
       'archive-error',
@@ -54,6 +55,8 @@ export function createFixture(scenario: string) {
       });
     }
     if (scenario === 'failure') throw new Error('The internal engine exited unexpectedly.');
+    if (scenario === 'exit-timeout' && !downloading)
+      return { text: 'Recovered transcription.', workerExitTimedOut: true };
     if (request.action === 'download') {
       progress({ version: 1, id: 1, event: 'progress', phase: 'verifying', percent: null });
       models[request.preset] = scenario !== 'incomplete';

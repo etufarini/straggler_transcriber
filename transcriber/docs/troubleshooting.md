@@ -21,6 +21,10 @@
   older packaged application to include the corrected engine.
 - **Cannot save:** select **Retry** or use **Save TXT** to choose a writable destination. The in-memory result remains
   available for retry. Cancelling a save dialog does not mark it saved.
+- **The engine took too long to close** — the engine returned a transcript but
+  did not close within 30 seconds. Review the preview and choose **Save TXT**
+  before closing. Automatic export and transcript history are skipped for this
+  result. Older versions that only display an error require a new transcription.
 - **Browser preview cannot transcribe:** use `desktop` to open the native window.
   Browser fixtures are explicitly labelled simulations, never real transcription.
 

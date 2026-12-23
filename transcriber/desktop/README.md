@@ -113,11 +113,17 @@ saving settings over IPC before checking the resulting transcript and exports.
 choices used by Python, native validation and the frontend. The frozen engine
 includes both files. The worker reads one JSON line from stdin, limited to 64 KiB. It emits
 version 1 JSON lines with operation `id` and `event` (`progress`, `result`, `error`).
-Messages are limited to 32 MiB. Stdout is protocol-only; stderr is bounded native
-diagnostics. A valid terminal message and a successful process exit are both
-required. Inspection has a 30-second deadline; inference/download have no fixed
-time limit and remain cancellable. The worker must exit within five seconds after
-its result. Rust retains/reaps the owned child on every exit path.
+Messages are limited to 32 MiB. Stdout carries protocol messages and Rust retains
+bounded stderr diagnostics. Inspection has a 30-second deadline. Inference and
+downloads remain cancellable with no fixed time limit. After a validated result,
+Rust allows 30 seconds for a transcription worker to exit and five seconds for
+other operations. It retains and reaps the owned child on every exit path.
+
+Automatic saving and history require one valid transcript and a clean exit.
+If Rust has to kill the transcription worker after the deadline, it checks the
+exit signal and drains stdout before offering the text for manual review.
+Only Rust can set `workerExitTimedOut`. Cancellation, unexpected exits and extra
+protocol messages still fail the operation.
 
 Download events use `preparing`, `downloading` and `verifying`. The middle phase
 reports `completedBytes` and nullable `totalBytes`, `percent`, `bytesPerSecond`
@@ -136,6 +142,7 @@ http://127.0.0.1:1420/?scenario=unknown-size
 http://127.0.0.1:1420/?scenario=incomplete
 http://127.0.0.1:1420/?scenario=slow
 http://127.0.0.1:1420/?scenario=failure
+http://127.0.0.1:1420/?scenario=exit-timeout
 http://127.0.0.1:1420/?scenario=save-error
 http://127.0.0.1:1420/?scenario=archive-error
 ```
