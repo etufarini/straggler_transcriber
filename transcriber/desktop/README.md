@@ -166,9 +166,8 @@ lifting this compatibility constraint, even when dependency resolution succeeds.
 See the [PyAV 19 API removals](https://github.com/PyAV-Org/PyAV/blob/v19.0.2/CHANGELOG.rst).
 
 Review `npm audit`, `npm outdated` and `npm ls --all` after dependency updates.
-The scoped minimatch overrides follow Straggler's toolchain workaround; reassess
-them when updating their parents. `allowScripts` approves the pinned esbuild
-install script. Do not apply automatic major downgrades or suppress audit results.
+`allowScripts` approves the pinned esbuild install script. Do not apply
+automatic major downgrades or suppress audit results.
 
 Compare the full audit with `npm audit --omit=dev` and review findings for
 both the development tools and the shipped application. Keep audit evidence
