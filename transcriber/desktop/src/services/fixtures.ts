@@ -12,6 +12,7 @@ export function createFixture(scenario: string) {
   if (
     ![
       'ready',
+      'recovered',
       'missing',
       'failure',
       'slow',
@@ -59,7 +60,11 @@ export function createFixture(scenario: string) {
       models[request.preset] = scenario !== 'incomplete';
       return { available: true };
     }
-    return { duration: 65, text: 'Example local transcription.\nSecond line.' };
+    return {
+      duration: 65,
+      text: 'Example local transcription.\nSecond line.',
+      replacedAudioMs: scenario === 'recovered' ? 21 : undefined,
+    };
   }
 
   return {

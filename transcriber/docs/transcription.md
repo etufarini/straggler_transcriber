@@ -35,6 +35,15 @@ Each model downloads separately. Existing models remain intact.
 PyAV decodes the first audio stream to mono at 16 kHz. Cohere splits the decoded waveform near quiet points and processes one
 chunk of up to 35 seconds at a time. The full waveform stays in memory.
 
+If the decoder rejects an isolated audio packet, the app can fill its place
+with silence in memory. The transcript preview reports the total loss in
+milliseconds. Check the affected recording for missing words. The source file
+stays intact and the warning is separate from the TXT and history entry.
+
+Recovery requires decoded audio on both sides and a packet duration matching
+the preceding audio frame, up to 100 ms. Transcription stops if the loss
+exceeds 500 ms in total or 1% of the recording, whichever is smaller.
+
 **Download model** is an explicit network action. Until the required local files
 resolve, the model remains missing/incomplete and **Start transcription** stays
 disabled. **Check model** refreshes availability if files were changed outside the
