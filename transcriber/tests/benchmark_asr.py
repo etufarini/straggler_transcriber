@@ -62,7 +62,10 @@ def main():
                 parser.error(f"Expected mono 16-bit PCM at 16 kHz: {path}")
             seconds = source.getnframes() / 16000
         start = time.perf_counter()
-        text = transcribe(decode_audio_for_transcription(path), snapshot, args.lang, None, None)
+        audio, replaced_ms = decode_audio_for_transcription(path)
+        if replaced_ms:
+            parser.error("Benchmark clips must decode without audio loss.")
+        text = transcribe(audio, snapshot, args.lang, None, None)
         record = dict(model=preset["model"], language=args.lang, clip=path.name,
                       seconds=seconds, elapsed_seconds=time.perf_counter() - start, text=text)
         if args.references:

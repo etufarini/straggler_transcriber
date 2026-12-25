@@ -217,6 +217,7 @@ export default function App() {
           setRunning(false);
           const completed: Transcript = {
             text: result.text,
+            replacedAudioMs: result.replacedAudioMs,
             target: destination(input!, preferences, language, documents, started),
             automatic: false,
           };

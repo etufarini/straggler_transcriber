@@ -61,7 +61,7 @@ class CohereTests(unittest.TestCase):
                            action="transcribe", preset="High Accuracy", language="en")
             output = io.StringIO()
             with patch.object(cohere, "snapshot_path", return_value=Path(root)), \
-                 patch.object(worker, "decode_audio_for_transcription", return_value=np.ones(worker.AUDIO_SAMPLE_RATE * 3)), \
+                 patch.object(worker, "decode_audio_for_transcription", return_value=(np.ones(worker.AUDIO_SAMPLE_RATE * 3), 0)), \
                  patch.object(cohere, "transcribe", return_value="example") as infer:
                 self.assertEqual(worker.execute(request, output), {"text": "example", "duration": 3})
                 self.assertEqual(infer.call_args.args[2], "en")
