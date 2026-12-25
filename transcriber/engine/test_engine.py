@@ -102,6 +102,21 @@ class EngineTests(unittest.TestCase):
                     path.write_bytes(damage_packets(original, indices))
                     core.decode_audio_for_transcription(path)
 
+    # At 48 kHz, 100 AAC frames resample to a non-integer number of 16 kHz samples.
+    def test_one_percent_loss_before_resampling(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "threshold.mp4"
+            for frames in (99, 100, 101):
+                with self.subTest(frames=frames):
+                    write_tone(path, "aac", 48000, "mono", frames * 1024)
+                    path.write_bytes(damage_packets(path.read_bytes(), [50]))
+                    if frames == 99:
+                        with self.assertRaisesRegex(ValueError, "Cannot safely recover"):
+                            core.decode_audio_for_transcription(path)
+                    else:
+                        _, replaced_ms = core.decode_audio_for_transcription(path)
+                        self.assertEqual(replaced_ms, 21)
+
     # Eight 64 ms packets stay below one percent of this clip but exceed the absolute cap.
     def test_cumulative_audio_loss(self):
         with tempfile.TemporaryDirectory() as temporary:

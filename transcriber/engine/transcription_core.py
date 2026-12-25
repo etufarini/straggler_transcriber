@@ -48,6 +48,7 @@ def decode_audio_for_transcription(audio_path: Path):
     chunks = []
     previous = None
     replaced_seconds = Fraction(0)
+    total_seconds = Fraction(0)
     with av.open(str(audio_path), metadata_errors="ignore") as container:
         if not container.streams.audio:
             raise ValueError("The recording has no audio stream.")
@@ -66,6 +67,8 @@ def decode_audio_for_transcription(audio_path: Path):
                 if frames:
                     previous = frames[-1]
             for frame in frames:
+                # Count decoded and replacement samples before resampling rounds the clip length.
+                total_seconds += Fraction(frame.samples, frame.sample_rate)
                 frame.pts = None
                 chunks.extend(part.to_ndarray().ravel() for part in resampler.resample(frame))
         chunks.extend(part.to_ndarray().ravel() for part in resampler.resample(None))
@@ -73,7 +76,6 @@ def decode_audio_for_transcription(audio_path: Path):
         raise ValueError("The recording contains no decodable audio.")
     replaced_ms = 0
     if replaced_seconds:
-        total_seconds = Fraction(sum(chunk.size for chunk in chunks), AUDIO_SAMPLE_RATE)
         if previous is None or replaced_seconds * 100 > total_seconds:
             raise ValueError(DECODE_FAILURE)
         replaced_ms = max(1, round(replaced_seconds * 1000))
