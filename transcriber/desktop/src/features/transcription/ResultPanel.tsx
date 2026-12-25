@@ -8,6 +8,7 @@ import * as desktop from '../../services/desktop';
 
 export interface Transcript {
   text: string;
+  replacedAudioMs?: number;
   target: string;
   saved?: string;
   archiveId?: string;
@@ -51,6 +52,12 @@ export default function ResultPanel({
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
+      {result.replacedAudioMs !== undefined && (
+        <p className="notice" role="alert">
+          Replaced {result.replacedAudioMs} ms of damaged audio with silence. Some speech may be
+          missing.
+        </p>
+      )}
       {result.archiveId && <p className="available">Saved in Transcripts</p>}
       {result.archiveError && (
         <p role="alert">Could not save in Transcripts. {result.archiveError}</p>

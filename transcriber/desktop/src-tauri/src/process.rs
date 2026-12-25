@@ -345,6 +345,9 @@ fn validate_result(request: &Value, message: &Value) -> Result<()> {
                 .as_str()
                 .is_some_and(|text| !text.trim().is_empty())
                 && message.get("duration").is_none_or(Value::is_u64)
+                && message
+                    .get("replacedAudioMs")
+                    .is_none_or(|value| matches!(value.as_u64(), Some(1..=500)))
         }
         _ => false,
     };
@@ -352,5 +355,29 @@ fn validate_result(request: &Value, message: &Value) -> Result<()> {
         Ok(())
     } else {
         Err("The worker returned an incomplete or invalid result.".into())
+    }
+}
+
+// Keep older clean results valid and reject malformed recovery data at the pipe boundary.
+#[test]
+fn validates_replaced_audio_duration() {
+    use serde_json::json;
+    let request = json!({"action": "transcribe"});
+    let mut result = json!({"text": "Test", "duration": 60});
+    assert!(validate_result(&request, &result).is_ok());
+    for ms in [1, 21, 500] {
+        result["replacedAudioMs"] = json!(ms);
+        assert!(validate_result(&request, &result).is_ok());
+    }
+    for invalid in [
+        json!(null),
+        json!("21"),
+        json!(1.5),
+        json!(-1),
+        json!(0),
+        json!(501),
+    ] {
+        result["replacedAudioMs"] = invalid;
+        assert!(validate_result(&request, &result).is_err());
     }
 }

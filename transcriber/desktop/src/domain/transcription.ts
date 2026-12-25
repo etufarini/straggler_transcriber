@@ -35,6 +35,7 @@ export interface Result {
   workerExitTimedOut?: boolean;
   text?: string;
   duration?: number;
+  replacedAudioMs?: number;
   available?: boolean;
 }
 

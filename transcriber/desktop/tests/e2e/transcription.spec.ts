@@ -53,6 +53,7 @@ test('missing model requires explicit download before transcription and export',
   await page.getByRole('button', { name: 'Start transcription' }).click();
   await expect(page.getByText('/fixture/example.txt', { exact: true }).last()).toBeVisible();
   await expect(page.getByText('Saved automatically · example.txt')).toBeVisible();
+  await expect(page.getByText(/damaged audio/)).toHaveCount(0);
   await expect(page.getByLabel('Transcription preview')).toHaveValue(
     'Example local transcription.\nSecond line.',
   );
@@ -62,6 +63,20 @@ test('missing model requires explicit download before transcription and export',
   expect(await page.evaluate(() => localStorage.getItem('transcriber-fixture-export'))).toContain(
     'Example local transcription.',
   );
+});
+
+test('audio loss stays visible after export and clears with the result', async ({ page }) => {
+  await page.goto('/?scenario=recovered');
+  await page.getByRole('button', { name: 'Choose MP3/MP4 file' }).click();
+  await page.getByRole('button', { name: 'Start transcription' }).click();
+  await expect(page.getByText('Saved automatically · example.txt')).toBeVisible();
+  const warning = page.getByRole('alert');
+  await expect(warning).toContainText('Replaced 21 ms of damaged audio with silence');
+  const exported = await page.evaluate(() => localStorage.getItem('transcriber-fixture-export'));
+  expect(exported).toContain('Example local transcription.');
+  expect(exported).not.toContain('damaged audio');
+  await page.getByRole('button', { name: 'New transcription' }).click();
+  await expect(warning).toHaveCount(0);
 });
 
 test('cancellation releases controls and does not fabricate a result', async ({ page }) => {
