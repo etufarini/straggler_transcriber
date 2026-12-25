@@ -221,6 +221,13 @@ export default function App() {
             target: destination(input!, preferences, language, documents, started),
             automatic: false,
           };
+          // A forced shutdown leaves a reviewable preview with no automatic writes.
+          if (result.workerExitTimedOut) {
+            setResult({ ...completed, workerExitTimedOut: true });
+            setPercent(null);
+            setStatus('Transcript recovered for review');
+            return;
+          }
           if (preferences.history) {
             try {
               completed.archiveId = await desktop.archive({
@@ -334,7 +341,7 @@ export default function App() {
     active.current = true;
     setBusy(true);
     setError('');
-    pending.current = write(item, manual, replace);
+    pending.current = write(item, manual || (!!item.workerExitTimedOut && !replace), replace);
     try {
       await pending.current;
     } finally {

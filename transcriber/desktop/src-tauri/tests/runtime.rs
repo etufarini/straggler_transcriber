@@ -67,6 +67,33 @@ fn validates_worker_protocol_and_recovers_after_failures() {
     }
 }
 
+// Slow teardown within the transcription grace period still permits automatic saving.
+#[test]
+fn slow_clean_exit_keeps_the_normal_transcript() {
+    let (directory, runtime) = fixture("slow-exit");
+    let path = directory.path().join("recording.mp4");
+    fs::write(&path, b"fixture").unwrap();
+    let request = Request {
+        action: Action::Transcribe,
+        preset: Some("Standard".into()),
+        language: Some("it".into()),
+        input: Some(path),
+    };
+    let mut finalizing = false;
+    let result = runtime
+        .perform(request, |event| {
+            if event["phase"] == "finalizing" {
+                finalizing = true;
+                assert!(event.get("text").is_none());
+            }
+        })
+        .unwrap();
+    assert!(finalizing);
+    assert_eq!(result["text"], "Native fixture transcription.");
+    assert!(result.get("workerExitTimedOut").is_none());
+    runtime.shutdown().unwrap();
+}
+
 // Cancellation releases the slot only once the actual long-lived child has exited.
 #[test]
 fn cancellation_and_shutdown_reap_owned_children() {

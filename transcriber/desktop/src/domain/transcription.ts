@@ -32,6 +32,7 @@ export interface Progress extends DownloadProgress {
   event: 'progress';
 }
 export interface Result {
+  workerExitTimedOut?: boolean;
   text?: string;
   duration?: number;
   replacedAudioMs?: number;
@@ -54,5 +55,7 @@ export function progressLabel(progress: DownloadProgress): string {
   if (progress.phase === 'verifying') return 'Verifying model…';
   if (progress.phase === 'downloading') return 'Downloading model…';
   if (progress.phase === 'loading') return 'Loading model and decoding media…';
+  if (progress.phase === 'finalizing')
+    return 'Transcript received. Waiting for the engine to close…';
   return `Transcribing… ${progress.percent ?? 0}%`;
 }

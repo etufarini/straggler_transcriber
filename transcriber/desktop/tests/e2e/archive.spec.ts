@@ -53,6 +53,26 @@ test('archive survives reload, edits, search, export and confirmed deletion', as
   await expect(page.getByText('No saved transcripts yet.')).toBeVisible();
 });
 
+test('worker exit timeout keeps the result for manual saving only', async ({ page }) => {
+  await page.goto('/?scenario=exit-timeout');
+  await enable(page);
+  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Start transcription').click();
+  await expect(page.getByRole('alert')).toContainText('The engine took too long to close');
+  await expect(page.getByLabel('Transcription preview')).toHaveValue('Recovered transcription.');
+  expect(await page.evaluate(() => localStorage.getItem('transcriber-fixture-export'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('test-archive'))).toBeNull();
+  await page.getByRole('button', { name: 'New transcription' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Replace the unsaved transcription?');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.keyboard.press('Control+s');
+  await expect(page.getByText('Saved · manual.txt')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('transcriber-fixture-export'))).toBe(
+    'Recovered transcription.',
+  );
+});
+
 test('TXT failure leaves a browsable transcript and the original preview', async ({ page }) => {
   await page.goto('/?scenario=save-error');
   await enable(page);
