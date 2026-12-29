@@ -97,7 +97,8 @@ test('cancellation releases controls and does not fabricate a result', async ({ 
   await page.goto('/?scenario=slow');
   await page.getByRole('button', { name: 'Choose file' }).click();
   await page.getByRole('button', { name: 'Start transcription' }).click();
-  await expect(page.getByRole('button', { name: 'Choose another file' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Choose another file' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Stop' })).toBeEnabled();
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Operation cancelled');
   await expect(page.getByRole('button', { name: 'Start transcription' })).toBeEnabled();
@@ -116,6 +117,7 @@ test('failed export preserves the result and replacement requires a decision', a
   await page.getByRole('button', { name: 'Save TXT' }).click();
   await expect(page.getByRole('alert')).toContainText('Cannot write the destination file.');
   await expect(page.getByRole('button', { name: 'Save TXT' })).toBeEnabled();
+  await page.getByText('Recording options').click();
   await page.getByRole('button', { name: 'Choose another file' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
@@ -162,8 +164,10 @@ test('collisions keep both by default and ask before replacing when configured',
   await page.getByText('Choose file').click();
   await page.getByText('Start transcription').click();
   await expect(page.getByText('Saved automatically · example.txt')).toBeVisible();
+  await page.getByText('Recording options').click();
   await page.getByText('Start transcription').click();
   await expect(page.getByText('Saved automatically · example (2).txt')).toBeVisible();
+  await page.getByText('Recording options').click();
   await page.getByText('Change…').click();
   await pick(page, 'If a file already exists', 'Ask before replacing');
   await page.getByText('Apply changes').click();

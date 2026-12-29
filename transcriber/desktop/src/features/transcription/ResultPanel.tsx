@@ -7,6 +7,7 @@ import Icon from '../../components/Icon';
 import * as desktop from '../../services/desktop';
 
 export interface Transcript {
+  summary: string;
   text: string;
   replacedAudioMs?: number;
   target: string;
@@ -46,7 +47,10 @@ export default function ResultPanel({
   return (
     <section className="result" aria-label="Transcript">
       <div className="line">
-        <h2>Transcript</h2>
+        <div>
+          <h2>Transcript</h2>
+          <p className="file-path">{result.summary}</p>
+        </div>
         <button onClick={() => void copy()}>
           <Icon name="copy" />
           {copied ? 'Copied' : 'Copy'}
@@ -68,6 +72,7 @@ export default function ResultPanel({
           Save TXT to keep it.
         </p>
       )}
+      <textarea dir="auto" readOnly aria-label="Transcription preview" value={result.text} />
       {path ? (
         <>
           <p className="available">
@@ -112,7 +117,6 @@ export default function ResultPanel({
           {path ? 'Save as…' : 'Save TXT'}
         </button>
       </div>
-      <textarea dir="auto" readOnly aria-label="Transcription preview" value={result.text} />
       <button disabled={busy} onClick={reset}>
         New transcription
       </button>

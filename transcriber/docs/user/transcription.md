@@ -43,6 +43,10 @@ take time before the first percentage, which tracks processed audio duration.
 An interrupted/failed transcription creates no new result. An earlier result stays
 available until a replacement succeeds or is explicitly discarded.
 
+When the result appears, **Recording options** lets you review the file or
+run it again. The preview keeps the quality and language used for that result.
+**New transcription** clears the current selection after any unsaved-result check.
+
 ## Find the TXT
 
 Before starting, check the suggested path under **Save automatically**.

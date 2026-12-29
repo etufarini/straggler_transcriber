@@ -17,7 +17,13 @@ import Confirmation from '../components/Confirmation';
 import Settings, { type Page } from '../features/settings/Settings';
 import ResultPanel, { type Transcript } from '../features/transcription/ResultPanel';
 import Icon from '../components/Icon';
-import { defaults, destination, readPreferences, type Preferences } from '../domain/output';
+import {
+  defaults,
+  languages,
+  destination,
+  readPreferences,
+  type Preferences,
+} from '../domain/output';
 
 interface Decision {
   title: string;
@@ -36,6 +42,7 @@ export default function App() {
   const [documents, setDocuments] = useState('');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [settings, setSettings] = useState<Page | null>(null);
+  const [showOptions, setShowOptions] = useState(false);
   const [result, setResult] = useState<Transcript | null>(null);
   const [download, setDownload] = useState<(DownloadProgress & { preset: Preset }) | null>(null);
   const [running, setRunning] = useState(false);
@@ -217,7 +224,9 @@ export default function App() {
         if (action === 'transcribe') {
           if (!result.text) throw new Error('The engine returned no transcription.');
           setRunning(false);
+          setShowOptions(false);
           const completed: Transcript = {
+            summary: [input!.split('/').at(-1), model, languages[language]].join(' · '),
             text: result.text,
             replacedAudioMs: result.replacedAudioMs,
             target: destination(input!, preferences, language, documents, started),
@@ -415,6 +424,7 @@ export default function App() {
     }
   }
 
+  const optionsVisible = !result || showOptions;
   const transfer = download ? { ...download, stopping, onCancel: () => void stop() } : null;
   return (
     <main className="app-shell">
@@ -489,44 +499,66 @@ export default function App() {
         />
       ) : (
         <>
-          <div className={result || transcribing ? 'compact-options' : undefined}>
-            <InputPanel
-              input={input}
-              preset={preset}
-              language={language}
-              disabled={busy || !desktop.nativeAvailable}
-              onClear={() => select(null)}
-              onChoose={() => void choose()}
-              onPreset={setPreset}
-              onLanguage={setLanguage}
-            />
-          </div>
-          {!transcribing && (!result || !config?.models[preset] || download) && (
-            <ModelPanel
-              compact
-              transfer={transfer}
-              config={config}
-              preset={preset}
-              busy={busy}
-              onDownload={() => void run('download')}
-              onCheck={() => void retry()}
-              onOpen={() => void desktop.openModelFolder().catch(report)}
-            />
+          {result && !transcribing && (
+            <button
+              className="text-button"
+              disabled={busy}
+              aria-expanded={showOptions}
+              onClick={() => setShowOptions(!showOptions)}
+            >
+              <Icon name="settings" />
+              Recording options
+            </button>
           )}
-          {input && (
-            <div className="output line">
-              <div>
-                <strong>
-                  {preferences.automatic ? 'Save automatically' : 'Save manually'} · TXT
-                  {preferences.history && ' · Keep in Transcripts'}
-                </strong>
-                <p className="file-path">{target}</p>
-              </div>
-              <button className="text-button" disabled={busy} onClick={() => setSettings('Output')}>
-                Change…
-              </button>
+          {transcribing && (
+            <h2>
+              {input?.split('/').at(-1)} · {preset} · {languages[language]}
+            </h2>
+          )}
+          <div hidden={!optionsVisible || transcribing}>
+            <div className={result ? 'compact-options' : undefined}>
+              <InputPanel
+                input={input}
+                preset={preset}
+                language={language}
+                disabled={busy || !desktop.nativeAvailable}
+                onClear={() => select(null)}
+                onChoose={() => void choose()}
+                onPreset={setPreset}
+                onLanguage={setLanguage}
+              />
             </div>
-          )}
+            {(!result || !config?.models[preset] || download) && (
+              <ModelPanel
+                compact
+                transfer={transfer}
+                config={config}
+                preset={preset}
+                busy={busy}
+                onDownload={() => void run('download')}
+                onCheck={() => void retry()}
+                onOpen={() => void desktop.openModelFolder().catch(report)}
+              />
+            )}
+            {input && (
+              <div className="output line">
+                <div>
+                  <strong>
+                    {preferences.automatic ? 'Save automatically' : 'Save manually'} · TXT
+                    {preferences.history && ' · Keep in Transcripts'}
+                  </strong>
+                  <p className="file-path">{target}</p>
+                </div>
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => setSettings('Output')}
+                >
+                  Change…
+                </button>
+              </div>
+            )}
+          </div>
         </>
       )}
       {error && (!archiveOpen || settings) && (
@@ -543,7 +575,7 @@ export default function App() {
           </button>
         </section>
       )}
-      {input && !settings && !archiveOpen && (
+      {input && !settings && !archiveOpen && optionsVisible && !transcribing && (
         <div className="actions primary-actions">
           <button
             className={result ? 'text-button' : 'primary'}
@@ -553,12 +585,6 @@ export default function App() {
             <Icon name="play" />
             Start transcription
           </button>
-          {transcribing && (
-            <button className="danger" disabled={stopping} onClick={() => void stop()}>
-              <Icon name="stop" />
-              {stopping ? 'Stopping…' : 'Stop'}
-            </button>
-          )}
         </div>
       )}
       <section
@@ -579,12 +605,20 @@ export default function App() {
         aria-label="Operation progress"
         aria-busy={busy}
       >
-        <p role="status">{status}</p>
+        <div className="line">
+          <p role="status">{status}</p>
+          {transcribing && (
+            <button className="danger" disabled={stopping} onClick={() => void stop()}>
+              <Icon name="stop" />
+              {stopping ? 'Stopping…' : 'Stop'}
+            </button>
+          )}
+        </div>
         {transcribing && (
           <progress aria-label="Transcription progress" max="100" value={percent ?? undefined} />
         )}
       </section>
-      {!settings && !archiveOpen && result && (
+      {!settings && !archiveOpen && !transcribing && result && (
         <div ref={resultRef}>
           <ResultPanel
             key={time.getTime()}

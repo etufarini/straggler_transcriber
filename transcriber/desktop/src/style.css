@@ -341,7 +341,7 @@ progress[value] {
 }
 .result textarea {
   width: 100%;
-  height: clamp(200px, 36vh, 480px);
+  height: clamp(240px, 40vh, 520px);
   resize: vertical;
   display: block;
   padding: 14px;
@@ -556,13 +556,18 @@ dialog .actions {
 .compact-options .options {
   margin: 12px 0;
 }
-.compact-options .recording p {
-  display: none;
-}
-.result textarea {
-  min-height: 240px;
-}
+
 .model-info small {
   color: var(--muted);
   font-size: 13px;
+}
+
+.result > .actions {
+  margin-bottom: 16px;
+}
+.result .line > div {
+  min-width: 0;
+}
+.progress-area.active .line {
+  margin-bottom: 12px;
 }

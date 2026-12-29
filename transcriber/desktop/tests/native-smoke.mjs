@@ -124,10 +124,12 @@ async function drop(input) {
 // Saving preferences crosses IPC. Wait for the main action before the next click.
 async function applySettings() {
   await click('Apply changes');
+  await until(() => evaluate('!document.querySelector(".settings")'), 'closed settings');
+  if (await evaluate('!!document.querySelector(".result")')) await click('Recording options');
   await until(
     () =>
       evaluate(
-        `[...document.querySelectorAll('button:enabled')].some(button => button.textContent === 'Start transcription')`,
+        `[...document.querySelectorAll('button:enabled')].some(button => button.textContent === 'Start transcription' && button.getClientRects().length > 0)`,
       ),
     'Start transcription enabled after saving settings',
   );
