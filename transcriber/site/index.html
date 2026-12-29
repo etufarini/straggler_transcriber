@@ -11,6 +11,8 @@
       name="description"
       content="Local MP3 and MP4 transcription on macOS and Linux with automatic language detection, optional transcript history and TXT export."
     />
+    <meta name="color-scheme" content="light dark" />
+    <script src="appearance.js"></script>
     <title>Straggler Transcriber — Local transcription</title>
     <link rel="icon" href="assets/icon.png" type="image/png" />
     <link rel="stylesheet" href="styles.css" />
@@ -24,6 +26,16 @@
           Straggler Transcriber
         </a>
         <nav class="link-row header-links" aria-label="Main navigation">
+          <select
+            hidden
+            id="appearance"
+            aria-label="Appearance"
+            title="Appearance"
+          >
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="system" selected>System</option>
+          </select>
           <a
             class="guide-link"
             href="https://github.com/etufarini/straggler_transcriber/blob/main/transcriber/docs/guide.md"
@@ -88,16 +100,18 @@
             >Run from source</a
           >
         </div>
-        <p class="hero-note">
-          Free and open source · TXT export
-        </p>
+        <p class="hero-note">Free and open source · TXT export</p>
         <div class="app-window">
-          <img
-            src="assets/desktop.png"
-            width="1920"
-            height="1560"
-            alt="Straggler Transcriber with Transcripts, Standard and Auto-detect selected and the model awaiting download."
-          />
+          <picture>
+            <source
+              media="(prefers-color-scheme: light)"
+              srcset="assets/desktop-light.png" />
+            <img
+              src="assets/desktop-dark.png"
+              width="1920"
+              height="1560"
+              alt="Straggler Transcriber with Transcripts, Standard and Auto-detect selected and the model awaiting download."
+          /></picture>
         </div>
         <p class="hero-note">
           First launch in the development version. The 1.0.0 release has an
@@ -156,8 +170,8 @@
             <summary>Search and organize</summary>
             <p>
               Open Transcripts to search the full text, edit titles and tags or
-              mark favorites. The development version also puts search,
-              favorites and recent titles in a collapsible sidebar.
+              mark favorites. In the development version, use All, Favorites or
+              Recent to narrow the list.
             </p>
           </details>
           <details>
