@@ -3,6 +3,9 @@
  * Decorative line icons inherit the label's foreground and interaction states.
  */
 const paths = {
+  sidebar: 'M3 4h18v16H3z M9 4v16',
+  plus: 'M4 12h16 M12 4v16',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',
   transcripts: 'M7 3h13v15H7z M4 6v15h13 M10 7h7m-7 4h7m-7 4h4',
   star: 'm12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z',
   edit: 'M4 16 16 4l4 4L8 20H4z M13 7l4 4',

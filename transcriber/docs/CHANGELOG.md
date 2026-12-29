@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The workspace uses Straggler’s dark blue theme and teal settings. With
+  history enabled, a collapsible sidebar opens search, favorites and the six
+  most recent transcripts. History remains off by default.
+
 - Transcription can continue past isolated damaged audio packets. The result
   shows how much audio was replaced with silence. The recording stays intact.
 

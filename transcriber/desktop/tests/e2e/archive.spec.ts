@@ -228,3 +228,35 @@ test('partial deletion preserves failed entries for retry', async ({ page }) => 
   await expect(page.getByRole('article')).toHaveCount(1);
   await expect(page.getByRole('article', { name: 'Interview' })).toBeVisible();
 });
+
+test('history shortcuts preserve the workspace and open the selected record', async ({ page }) => {
+  await page.goto('/?scenario=ready');
+  const sidebar = page.getByRole('navigation', { name: 'Transcript shortcuts' });
+  await expect(sidebar).toHaveCount(0);
+  await enable(page);
+  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Start transcription').click();
+  await expect(page.getByText('Saved in Transcripts')).toBeVisible();
+  const toggle = page.getByRole('button', { name: 'Toggle sidebar' });
+  await toggle.click();
+  await expect(sidebar).toHaveCount(0);
+  await toggle.click();
+  await sidebar.getByText('Search').click();
+  await expect(page.getByRole('searchbox')).toBeFocused();
+  const back = page.getByRole('button', { name: 'Back', exact: true });
+  await back.click();
+  await sidebar.getByText('Favorites').click();
+  await expect(page.getByRole('button', { name: 'Favorites' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await back.click();
+  await sidebar.locator('button[title]').click();
+  await expect(page.getByLabel('Saved transcript', { exact: true })).toHaveValue(/Second line/);
+  await back.click();
+  await expect(page.getByLabel('Transcription preview')).toHaveValue(/Second line/);
+  await page.setViewportSize({ width: 680, height: 600 });
+  await sidebar.getByText('New transcript').click();
+  await expect(page.getByText('Choose a recording')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(680);
+});

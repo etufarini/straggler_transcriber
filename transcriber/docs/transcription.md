@@ -118,7 +118,13 @@ Only completed transcriptions are archived. Check for **Saved in Transcripts**
 before discarding a preview. If archiving fails, save a TXT while the preview
 is still open.
 
-Select **Transcripts** in the top bar. In compact windows, use the gear icon
+With history enabled, the sidebar shows the six most recent titles. Choose
+a title to read it, **Search** to focus the archive search box or **Favorites**
+to see starred entries. Use **Toggle sidebar** in the top bar to hide or show
+these shortcuts. **New transcript** clears the current recording and preview
+after asking about any unsaved result.
+
+To browse all entries, select **Transcripts** in the top bar. In compact windows, use the gear icon
 for Settings. **Back** returns to the current recording and preview.
 
 - Search titles, descriptions, tags and the full text. Select **Favorites** to

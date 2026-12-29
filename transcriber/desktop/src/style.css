@@ -542,3 +542,67 @@ dialog .actions {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+.workspace {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.work-area {
+  flex: 1;
+  min-width: 0;
+}
+.sidebar {
+  position: sticky;
+  top: 12px;
+  width: clamp(176px, 22vw, 224px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 12px;
+  background: var(--surface);
+  border-radius: 12px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+.sidebar button {
+  justify-content: flex-start;
+  padding: 8px;
+  background: transparent;
+  border-color: transparent;
+  font-weight: 500;
+}
+.sidebar button:hover:not(:disabled),
+.settings nav button:hover:not(:disabled) {
+  background: var(--selected);
+}
+.sidebar svg {
+  flex: none;
+  color: var(--accent);
+}
+.sidebar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar h2,
+.sidebar p {
+  margin: 12px 8px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 840px) {
+  .workspace {
+    gap: 12px;
+  }
+  .sidebar {
+    width: 164px;
+    padding: 8px;
+  }
+  .workspace:has(.sidebar) .model-panel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  header {
+    flex-wrap: wrap;
+  }
+}

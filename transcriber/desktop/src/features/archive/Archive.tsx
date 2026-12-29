@@ -10,6 +10,7 @@ import Confirmation from '../../components/Confirmation';
 import { languages } from '../../domain/output';
 import type { Entry, Listing, Metadata } from '../../domain/archive';
 import * as desktop from '../../services/desktop';
+import type { ArchiveStart } from './Sidebar';
 import Editor from './Editor';
 import './archive.css';
 
@@ -43,12 +44,14 @@ function wordCount({ recording }: Entry) {
 
 // Keep filters in memory when returning from the selected transcript.
 export default function Archive({
+  initial,
   enabled,
   busy,
   run,
   onStorage,
   onDelete,
 }: {
+  initial: ArchiveStart;
   enabled: boolean;
   busy: boolean;
   run: (action: () => Promise<void>) => Promise<void>;
@@ -58,10 +61,14 @@ export default function Archive({
   const heading = useRef<HTMLHeadingElement>(null);
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState<keyof typeof orders>('newest');
-  const [favorites, setFavorites] = useState(false);
+  const [favorites, setFavorites] = useState(initial === 'favorites');
   const [listing, setListing] = useState<Listing>();
   const [revision, setRevision] = useState(0);
-  const [detail, setDetail] = useState<Entry>();
+  const [detail, setDetail] = useState<Entry | undefined>(
+    typeof initial === 'string' ? undefined : initial,
+  );
+  const search = useRef<HTMLInputElement>(null);
+  const focusSearch = useRef(initial === 'search');
   const count = useMemo(() => (detail ? wordCount(detail) : null), [detail]);
   const [editing, setEditing] = useState<Entry>();
   const [more, setMore] = useState<string>();
@@ -71,8 +78,10 @@ export default function Archive({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   useEffect(() => {
-    heading.current?.focus();
-  }, [detail?.id]);
+    if (focusSearch.current && search.current) search.current.focus();
+    else heading.current?.focus();
+    if (detail) focusSearch.current = false;
+  }, [detail]);
 
   useEffect(() => {
     let stale = false;
@@ -318,6 +327,7 @@ export default function Archive({
           <div className="archive-filters">
             <input
               type="search"
+              ref={search}
               aria-label="Search transcripts"
               placeholder="Search transcripts…"
               value={query}
