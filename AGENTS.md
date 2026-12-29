@@ -101,7 +101,9 @@ from recordings and transcript content.
 
 ### Design system and accessibility
 
-Use Straggler’s dark blue workspace, teal settings, shared spacing and type scale, a 32 px desktop brand mark, 20 px title, 13 px labels, 8 px control radii, 14 px chevrons and 16–20 px
+Match Straggler’s Light, Dark and System modes in desktop and Pages. Test both palettes and system changes. Keep history
+navigation in Transcripts and show connection requirements only for downloads. Use teal settings, a 32 px desktop brand mark,
+20 px title, 13 px labels, 8 px control radii, 14 px chevrons and 16–20 px
 action icons. Reuse local Select and Icon components. Preserve keyboard selection, visible focus, accessible labels, reduced motion
 and legibility at minimum window size.
 
@@ -149,7 +151,7 @@ or inference/model services. Support macOS Bash 3.2 and report skips. Test proto
 at the cheapest effective level; browser tests cover renderer flows, native tests actual WebView/IPC/processes. Cover cancellation,
 crashes, incomplete models, paths with spaces and failed writes. Mocks do not establish inference quality or OS permissions.
 
-Choose the cheapest check that detects each regression. Check documentation accuracy and links. Explain any coverage gap
+Check documentation accuracy and links. Explain any coverage gap
 before expanding required CI and obtain approval for changes to its scope or cost.
 
 Keep one required workflow with three jobs: Linux frontend/browser, native Linux and native macOS. Keep native smoke paths short.
@@ -168,7 +170,7 @@ repositories.
 ## Documentation and releases
 
 Follow Straggler's README structure: introduction and human-maintainer principle, availability/requirements, run from source, first
-launch, and a link to the guide. Use transcriber/docs/guide.md as the index to focused task and reference pages. Keep the static
+launch, and a link to the guide. Use transcriber/docs/guide.md as the index to user/, reference/ and development/ pages. Keep the static
 Pages source under transcriber/site/ with relative local assets. Check source links against main and obtain approval before deploying
 gh-pages. The desktop README documents commands and test contracts. Use real screenshots without fabricated readiness/transcriptions
 or private paths. Keep the existing product identity.
@@ -185,7 +187,7 @@ compatibility, checks and residual risks at handoff.
 ## Repository references
 
 Use README.md for first launch, transcriber/desktop/README.md for commands, transcriber/docs/guide.md for tasks and
-transcriber/docs/packaging-and-releases.md for the release checklist. The sibling project is https://github.com/etufarini/straggler.
+transcriber/docs/development/releases.md for the release checklist. The sibling project is https://github.com/etufarini/straggler.
 
 ## Approval
 
