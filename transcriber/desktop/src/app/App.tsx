@@ -9,7 +9,6 @@ import brandMark from '../assets/brand-mark.svg';
 import * as desktop from '../services/desktop';
 import { progressLabel, supportedInput } from '../domain/transcription';
 import type { Configuration, DownloadProgress, Language, Preset } from '../domain/transcription';
-import Sidebar, { type ArchiveStart } from '../features/archive/Sidebar';
 import Archive from '../features/archive/Archive';
 import InputPanel from '../features/transcription/InputPanel';
 import ModelPanel from '../features/models/ModelPanel';
@@ -35,9 +34,7 @@ export default function App() {
   const [language, setLanguage] = useState<Language>(defaults.language);
   const [preferences, setPreferences] = useState(defaults);
   const [documents, setDocuments] = useState('');
-  const [archiveOpen, setArchiveOpen] = useState<ArchiveStart | null>(null);
-  const [expanded, setExpanded] = useState(true);
-  const shortcuts = preferences.history && !archiveOpen && desktop.nativeAvailable;
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const [settings, setSettings] = useState<Page | null>(null);
   const [result, setResult] = useState<Transcript | null>(null);
   const [download, setDownload] = useState<(DownloadProgress & { preset: Preset }) | null>(null);
@@ -148,13 +145,14 @@ export default function App() {
 
   // Selecting a new file preserves an unsaved result unless the user discards it.
   function select(path: string | null) {
-    if (active.current || decision || settings || archiveOpen) return;
+    if (active.current || decision || settings || (archiveOpen && path !== null)) return;
     if (path && !supportedInput(path)) {
       setError('Choose an MP3 or MP4 file.');
       return;
     }
     // Apply selection only after the replacement decision has been resolved.
     function apply() {
+      setArchiveOpen(false);
       setInput(path);
       setResult(null);
       setTime(new Date());
@@ -424,25 +422,14 @@ export default function App() {
         <img className="brand-icon" src={brandMark} alt="" />
         <div>
           <h1>Straggler Transcriber</h1>
-          <p>Transcribe on your computer. Your recordings stay here.</p>
         </div>
         <div className="header-actions">
           <AppearanceSelect />
           {!settings && (
             <>
-              {shortcuts && (
-                <button
-                  aria-label="Toggle sidebar"
-                  title="Toggle sidebar"
-                  aria-expanded={expanded}
-                  onClick={() => setExpanded(!expanded)}
-                >
-                  <Icon name="sidebar" />
-                </button>
-              )}
               <button
                 disabled={busy || !desktop.nativeAvailable}
-                onClick={() => setArchiveOpen(archiveOpen ? null : 'list')}
+                onClick={() => setArchiveOpen(!archiveOpen)}
               >
                 <Icon name={archiveOpen ? 'back' : 'transcripts'} />
                 {archiveOpen ? 'Back' : 'Transcripts'}
@@ -471,155 +458,127 @@ export default function App() {
           Interface preview · open the desktop application to transcribe local files.
         </aside>
       )}
-      <div className="workspace">
-        {shortcuts && expanded && !settings && (
-          <Sidebar
-            key={result?.archiveId}
-            busy={busy}
-            reset={() => select(null)}
-            open={setArchiveOpen}
-            read={(id) =>
-              void archiveAction(async () => {
-                const entry = await desktop.archive({ action: 'read', id });
-                setArchiveOpen(entry);
-              }).catch(report)
-            }
+      {settings ? (
+        <Settings
+          transfer={transfer}
+          preferences={preferences}
+          initial={settings}
+          input={input}
+          busy={busy}
+          config={config}
+          onApply={(next) => configure(next, true)}
+          onBack={() => {
+            setSettings(null);
+          }}
+          onCheck={() => void retry()}
+          onDownload={(model) => void run('download', model)}
+          report={report}
+        />
+      ) : archiveOpen ? (
+        <Archive
+          onNew={() => select(null)}
+          enabled={preferences.history}
+          busy={busy}
+          run={archiveAction}
+          onStorage={() => setSettings('Storage')}
+          onDelete={(id) =>
+            setResult((current) =>
+              current?.archiveId === id ? { ...current, archiveId: undefined } : current,
+            )
+          }
+        />
+      ) : (
+        <>
+          <InputPanel
+            input={input}
+            preset={preset}
+            language={language}
+            disabled={busy || !desktop.nativeAvailable}
+            onChoose={() => void choose()}
+            onPreset={setPreset}
+            onLanguage={setLanguage}
           />
-        )}
-        <div className="work-area">
-          {settings ? (
-            <Settings
-              transfer={transfer}
-              preferences={preferences}
-              initial={settings}
-              input={input}
-              busy={busy}
-              config={config}
-              onApply={(next) => configure(next, true)}
-              onBack={() => {
-                if (archiveOpen) setArchiveOpen('list');
-                setSettings(null);
-              }}
-              onCheck={() => void retry()}
-              onDownload={(model) => void run('download', model)}
-              report={report}
-            />
-          ) : archiveOpen ? (
-            <Archive
-              initial={archiveOpen}
-              enabled={preferences.history}
-              busy={busy}
-              run={archiveAction}
-              onStorage={() => setSettings('Storage')}
-              onDelete={(id) =>
-                setResult((current) =>
-                  current?.archiveId === id ? { ...current, archiveId: undefined } : current,
-                )
-              }
-            />
-          ) : (
-            <>
-              <InputPanel
-                input={input}
-                preset={preset}
-                language={language}
-                disabled={busy || !desktop.nativeAvailable}
-                onChoose={() => void choose()}
-                onPreset={setPreset}
-                onLanguage={setLanguage}
-              />
-              <ModelPanel
-                transfer={transfer}
-                config={config}
-                preset={preset}
-                busy={busy}
-                onDownload={() => void run('download')}
-                onCheck={() => void retry()}
-                onOpen={() => void desktop.openModelFolder().catch(report)}
-              />
-              {input && (
-                <div className="output line">
-                  <div>
-                    <strong>
-                      {preferences.automatic ? 'Save automatically' : 'Save manually'} · TXT
-                      {preferences.history && ' · Keep in Transcripts'}
-                    </strong>
-                    <p className="file-path">{target}</p>
-                  </div>
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => setSettings('Output')}
-                  >
-                    Change…
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-          {error && (!archiveOpen || settings) && (
-            <section className="error" role="alert">
-              <strong>Couldn’t complete the action</strong>
-              <p>{error}</p>
-              {!config && (
-                <button disabled={busy} onClick={() => void retry()}>
-                  Retry model check
-                </button>
-              )}
-              <button className="text-button" onClick={() => setError('')}>
-                Dismiss
+          <ModelPanel
+            transfer={transfer}
+            config={config}
+            preset={preset}
+            busy={busy}
+            onDownload={() => void run('download')}
+            onCheck={() => void retry()}
+            onOpen={() => void desktop.openModelFolder().catch(report)}
+          />
+          {input && (
+            <div className="output line">
+              <div>
+                <strong>
+                  {preferences.automatic ? 'Save automatically' : 'Save manually'} · TXT
+                  {preferences.history && ' · Keep in Transcripts'}
+                </strong>
+                <p className="file-path">{target}</p>
+              </div>
+              <button className="text-button" disabled={busy} onClick={() => setSettings('Output')}>
+                Change…
               </button>
-            </section>
-          )}
-          {!settings && !archiveOpen && (
-            <div className="actions primary-actions">
-              <button
-                className="primary"
-                disabled={busy || !input || !config?.models[preset]}
-                onClick={start}
-              >
-                <Icon name="play" />
-                Start transcription
-              </button>
-              {transcribing && (
-                <button className="danger" disabled={stopping} onClick={() => void stop()}>
-                  <Icon name="stop" />
-                  {stopping ? 'Stopping…' : 'Stop'}
-                </button>
-              )}
             </div>
           )}
-          <section
-            ref={progressRef}
-            className={transcribing ? 'progress-area active' : 'progress-area'}
-            hidden={!!download || (!!archiveOpen && !settings)}
-            aria-label="Operation progress"
-            aria-busy={busy}
+        </>
+      )}
+      {error && (!archiveOpen || settings) && (
+        <section className="error" role="alert">
+          <strong>Couldn’t complete the action</strong>
+          <p>{error}</p>
+          {!config && (
+            <button disabled={busy} onClick={() => void retry()}>
+              Retry model check
+            </button>
+          )}
+          <button className="text-button" onClick={() => setError('')}>
+            Dismiss
+          </button>
+        </section>
+      )}
+      {!settings && !archiveOpen && (
+        <div className="actions primary-actions">
+          <button
+            className="primary"
+            disabled={busy || !input || !config?.models[preset]}
+            onClick={start}
           >
-            <p role="status">{status}</p>
-            {busy && !download && (
-              <progress
-                aria-label="Transcription progress"
-                max="100"
-                value={percent ?? undefined}
-              />
-            )}
-          </section>
-          {!settings && !archiveOpen && result && (
-            <div ref={resultRef}>
-              <ResultPanel
-                key={time.getTime()}
-                result={result}
-                busy={busy}
-                save={(manual) => void save(manual)}
-                reset={() => select(null)}
-                report={report}
-              />
-            </div>
+            <Icon name="play" />
+            Start transcription
+          </button>
+          {transcribing && (
+            <button className="danger" disabled={stopping} onClick={() => void stop()}>
+              <Icon name="stop" />
+              {stopping ? 'Stopping…' : 'Stop'}
+            </button>
           )}
         </div>
-      </div>
-      <footer>Local transcription · Model downloads require an internet connection.</footer>
+      )}
+      <section
+        ref={progressRef}
+        className={transcribing ? 'progress-area active' : 'progress-area'}
+        hidden={!!download || (archiveOpen && !settings)}
+        aria-label="Operation progress"
+        aria-busy={busy}
+      >
+        <p role="status">{status}</p>
+        {busy && !download && (
+          <progress aria-label="Transcription progress" max="100" value={percent ?? undefined} />
+        )}
+      </section>
+      {!settings && !archiveOpen && result && (
+        <div ref={resultRef}>
+          <ResultPanel
+            key={time.getTime()}
+            result={result}
+            busy={busy}
+            save={(manual) => void save(manual)}
+            reset={() => select(null)}
+            report={report}
+          />
+        </div>
+      )}
       {decision && (
         <Confirmation
           title={decision.title}
