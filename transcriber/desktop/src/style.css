@@ -2,6 +2,7 @@
  * style.css
  * Accessible local-first transcription controls with compact, resizable layouts.
  */
+@import './appearance.css';
 :root {
   font-family:
     Inter,
@@ -11,17 +12,8 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  --text: #f3f6ff;
-  --muted: #becddd;
-  --background: #101b2b;
-  --surface: #17283e;
-  --panel: #1a2b41;
-  --selected: #233e62;
-  --border: #708bac;
-  --accent: #93bcff;
-  --primary-hover: #b1cfff;
   scrollbar-color: var(--border) var(--background);
-  color-scheme: dark;
+
   font-size: 14px;
   color: var(--text);
   background: var(--background);
@@ -34,16 +26,6 @@
 body {
   margin: 0;
   min-height: 100vh;
-}
-:root:has(.settings) {
-  --background: #0d211f;
-  --surface: #142e2c;
-  --panel: #18322f;
-  --selected: #1d4841;
-  --border: #69978e;
-  --accent: #70d8bf;
-  --primary-hover: #91e6d1;
-  --muted: #b8d5ce;
 }
 button,
 textarea {
@@ -229,7 +211,7 @@ header p {
   font-weight: 600;
 }
 .available {
-  color: #4fe3b0;
+  color: var(--ready);
 }
 .text-button:hover {
   color: var(--accent);
@@ -255,7 +237,7 @@ header p {
   flex: 1;
 }
 .primary {
-  color: var(--background);
+  color: var(--on-primary);
   background: var(--accent);
   border-color: transparent;
 }

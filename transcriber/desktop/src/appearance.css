@@ -1,0 +1,95 @@
+/*
+ * appearance.css
+ * Straggler workspace and settings palettes, including semantic status colors.
+ */
+:root {
+  --text: #e6ecf5;
+  --muted: #b6c2d3;
+  --background: #101b2b;
+  --surface: #17283e;
+  --panel: #1a2b41;
+  --selected: #233e62;
+  --border: #708bac;
+  --accent: #93bcff;
+  --primary-hover: #b1cfff;
+  --ready: #70d7a5;
+  --on-primary: #101827;
+  --favorite: #ffdc91;
+}
+:root:has(.settings) {
+  --background: #0d211f;
+  --surface: #142e2c;
+  --panel: #18322f;
+  --selected: #1d4841;
+  --border: #69978e;
+  --accent: #70d8bf;
+  --primary-hover: #91e6d1;
+}
+
+:root[data-theme='light'] {
+  --background: #f3f6fb;
+  --surface: #e6edf8;
+  --panel: #fff;
+  --selected: #dce7fa;
+  --border: #6e8098;
+  --accent: #2855a5;
+  --primary-hover: #204689;
+  --text: #243044;
+  --muted: #4c5b70;
+  --ready: #17634b;
+  --on-primary: #fff;
+  --favorite: #844810;
+}
+:root[data-theme='light']:has(.settings) {
+  --background: #f1f8f5;
+  --surface: #e1f0ea;
+  --panel: #fff;
+  --selected: #d4ede5;
+  --border: #698981;
+  --accent: #086659;
+  --primary-hover: #055247;
+}
+:root[data-theme='light'] .notice {
+  background: #fff5df;
+  color: #75420c;
+}
+:root[data-theme='light'] :is(.danger, .error) {
+  background: #fff0f3;
+  color: #9e3046;
+}
+:root[data-theme='light'] .danger:hover:not(:disabled) {
+  background: #ffdce4;
+}
+.appearance {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+.appearance:hover {
+  background: var(--selected);
+}
+.appearance:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.appearance select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.appearance svg {
+  display: none;
+}
+[data-appearance='system'] .appearance svg:first-child,
+[data-appearance='light'] .appearance svg:nth-child(2),
+[data-appearance='dark'] .appearance svg:nth-child(3) {
+  display: block;
+}

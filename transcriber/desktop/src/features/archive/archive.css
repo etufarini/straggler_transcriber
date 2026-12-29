@@ -95,8 +95,8 @@
   padding: 8px 10px;
 }
 .archive [aria-pressed='true'] svg {
-  fill: #ffdc91;
-  color: #ffdc91;
+  fill: var(--favorite);
+  color: var(--favorite);
 }
 .archive-card .actions {
   margin-top: 14px;

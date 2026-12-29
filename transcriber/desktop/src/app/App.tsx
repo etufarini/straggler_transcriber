@@ -4,6 +4,7 @@
  * immediate duplicate actions before React rerenders. Native Rust enforces it too.
  */
 import { useEffect, useRef, useState } from 'react';
+import AppearanceSelect from '../components/AppearanceSelect';
 import brandMark from '../assets/brand-mark.svg';
 import * as desktop from '../services/desktop';
 import { progressLabel, supportedInput } from '../domain/transcription';
@@ -425,37 +426,40 @@ export default function App() {
           <h1>Straggler Transcriber</h1>
           <p>Transcribe on your computer. Your recordings stay here.</p>
         </div>
-        {!settings && (
-          <div className="header-actions">
-            {shortcuts && (
+        <div className="header-actions">
+          <AppearanceSelect />
+          {!settings && (
+            <>
+              {shortcuts && (
+                <button
+                  aria-label="Toggle sidebar"
+                  title="Toggle sidebar"
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  <Icon name="sidebar" />
+                </button>
+              )}
               <button
-                aria-label="Toggle sidebar"
-                title="Toggle sidebar"
-                aria-expanded={expanded}
-                onClick={() => setExpanded(!expanded)}
+                disabled={busy || !desktop.nativeAvailable}
+                onClick={() => setArchiveOpen(archiveOpen ? null : 'list')}
               >
-                <Icon name="sidebar" />
+                <Icon name={archiveOpen ? 'back' : 'transcripts'} />
+                {archiveOpen ? 'Back' : 'Transcripts'}
               </button>
-            )}
-            <button
-              disabled={busy || !desktop.nativeAvailable}
-              onClick={() => setArchiveOpen(archiveOpen ? null : 'list')}
-            >
-              <Icon name={archiveOpen ? 'back' : 'transcripts'} />
-              {archiveOpen ? 'Back' : 'Transcripts'}
-            </button>
-            <button
-              className="settings-button"
-              title="Settings"
-              aria-label="Settings"
-              disabled={busy || !desktop.nativeAvailable}
-              onClick={() => setSettings('Transcription')}
-            >
-              <Icon name="settings" />
-              <span>Settings</span>
-            </button>
-          </div>
-        )}
+              <button
+                className="settings-button"
+                title="Settings"
+                aria-label="Settings"
+                disabled={busy || !desktop.nativeAvailable}
+                onClick={() => setSettings('Transcription')}
+              >
+                <Icon name="settings" />
+                <span>Settings</span>
+              </button>
+            </>
+          )}
+        </div>
       </header>
       {desktop.simulated && (
         <aside className="notice">

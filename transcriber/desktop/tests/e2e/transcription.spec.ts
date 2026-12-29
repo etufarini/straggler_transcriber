@@ -9,7 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 async function pick(page: Page, label: string, option: string) {
   const field = page.getByRole('combobox', { name: label });
   await field.click();
-  await page.getByRole('option', { name: option, exact: true }).click();
+  await page.getByRole('listbox').getByRole('option', { name: option, exact: true }).click();
   await expect(field).toHaveText(option);
 }
 
@@ -18,6 +18,14 @@ test('ordinary browser preview cannot start native work', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Straggler Transcriber');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Straggler Transcriber');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  const appearance = page.getByLabel('Appearance');
+  await appearance.selectOption('dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await appearance.selectOption('system');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   await expect
     .poll(() =>
@@ -34,8 +42,13 @@ test('missing model requires explicit download before transcription and export',
   await page.goto('/?scenario=missing');
   const quality = page.getByLabel('Transcription quality');
   await quality.click();
-  await expect(page.getByRole('option')).toHaveText(['Standard', 'High Accuracy']);
-  await expect(page.getByRole('option', { selected: true })).toHaveText('Standard');
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveText([
+    'Standard',
+    'High Accuracy',
+  ]);
+  await expect(page.getByRole('listbox').getByRole('option', { selected: true })).toHaveText(
+    'Standard',
+  );
   await page.keyboard.press('Escape');
   await expect(quality).toHaveText('Standard');
   await expect(page.getByText('MODEL · cohere-transcribe-2.0-nano')).toBeVisible();
@@ -245,11 +258,15 @@ test('language selection scrolls at minimum size and retains Auto-detect in hist
   const language = page.getByRole('combobox', { name: 'Language' });
   await expect(language).toHaveText('Auto-detect');
   await language.click();
-  await expect(page.getByRole('option')).toHaveCount(15);
+  await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(15);
   await language.press('End');
-  await expect(page.getByRole('option', { name: 'Vietnamese' })).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.getByRole('listbox').getByRole('option', { name: 'Vietnamese' }),
+  ).toBeInViewport({ ratio: 1 });
   await language.press('Home');
-  await expect(page.getByRole('option', { name: 'Auto-detect' })).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.getByRole('listbox').getByRole('option', { name: 'Auto-detect' }),
+  ).toBeInViewport({ ratio: 1 });
   await language.press('Enter');
   await page.getByText('Storage', { exact: true }).click();
   await page.getByRole('switch').check();
