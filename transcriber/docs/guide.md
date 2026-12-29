@@ -1,37 +1,33 @@
 # Straggler Transcriber user and developer guide
 
-Straggler Transcriber converts one local MP3 or MP4 recording into TXT using
-Cohere Transcribe 2. The desktop app starts Python automatically. No separate
-service or local HTTP port is required.
+Turn a local MP3 or MP4 into a TXT file with Cohere Transcribe 2.
+The desktop app manages its Python worker automatically.
 
-## Getting started
+[Get started](#get-started) · [User guide](#use-straggler-transcriber) · [Reference](#look-up-a-setting-or-fix-a-problem) · [Development](#develop-and-release-straggler-transcriber)
 
-The desktop targets Ubuntu 24.04+ (x86-64 or ARM64) and macOS 14+ (Apple silicon), with a graphical
-session. Windows is not currently a native target. A GPU is optional. Memory,
-disk usage and transcription time depend on the selected model and recording;
-the application does not invent fixed hardware requirements.
+<a name="getting-started"></a>
+## Get started
 
-Run from source using the [root README](../../README.md#run-from-source). `npm ci` installs code dependencies and
-prepares the internal Python environment. `npm run desktop` opens the application
-and starts the worker automatically when needed. A missing model never blocks
-opening the app.
+- [Requirements and installation](../../README.md#download)
+- [Your first transcription](../../README.md#your-first-transcription)
+- [Run from source](../../README.md#run-from-source)
 
-## Transcribe and save
+<a name="transcribe-and-save"></a>
+## Use Straggler Transcriber
 
-[Choose a recording and model](transcription.md) · [Find the TXT](transcription.md#find-the-txt) · [Output settings](transcription.md#configure-output) · [Saved transcripts](transcription.md#saved-transcripts)
+- [Choose a recording and language](user/transcription.md) · [Find the TXT](user/transcription.md#find-the-txt) · [Configure output](user/transcription.md#configure-output)
+- [Search, organize and export saved transcripts](user/transcripts.md)
+- <a name="models-data-and-privacy"></a>[Download and check models](user/models.md) · [Manage local data](user/data-management.md)
 
-## Models, data and privacy
+## Look up a setting or fix a problem
 
-[Downloads, cache, storage and privacy](models-and-data.md)
+- [Settings and appearance](reference/settings.md) · [Storage and privacy](reference/storage.md)
+- [File formats](reference/file-formats.md) · [Limits](reference/limits.md) · [Glossary](reference/glossary.md)
+- <a name="troubleshooting"></a>[Troubleshooting](user/troubleshooting.md)
 
-## Troubleshooting
+<a name="development-and-architecture"></a>
+## Develop and release Straggler Transcriber
 
-[Resolve installation, decoding, download and export problems](troubleshooting.md)
-
-## Development and architecture
-
-[Architecture and testing](architecture.md) · [Desktop commands and test contracts](../desktop/README.md)
-
-## Packaging and releases
-
-[Build and verify a release candidate](packaging-and-releases.md) · [Changelog](CHANGELOG.md)
+- [Desktop commands](../desktop/README.md) · [Architecture](development/architecture.md)
+- [Testing and CI](development/testing.md) · [Worker and fixture contracts](development/fixtures.md)
+- <a name="packaging-and-releases"></a>[Packaging](development/packaging.md) · [Releases and Pages](development/releases.md) · [Changelog](CHANGELOG.md)

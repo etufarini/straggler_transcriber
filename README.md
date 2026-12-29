@@ -14,7 +14,15 @@ Straggler Transcriber is written for humans to read, maintain, and improve.
 It belongs to the [Straggler family](https://github.com/etufarini/straggler)
 of local AI desktop applications.
 
-## Availability and requirements
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="transcriber/docs/screenshots/desktop-dark.png">
+  <img src="transcriber/docs/screenshots/desktop-light.png" alt="First launch with an empty model cache" width="960">
+</picture>
+
+*Development version on macOS. Version 1.0.0 has an earlier layout.*
+
+<a name="availability-and-requirements"></a>
+## Download
 
 ### Download 1.0.0
 
@@ -35,11 +43,35 @@ graphical session. You need enough RAM and disk space for the selected model.
 A GPU is optional. Model downloads require an internet connection; transcription
 uses only local model files. Windows packages are not currently supported.
 
-[<img src="transcriber/docs/screenshots/desktop.png" alt="Native Straggler Transcriber window with an empty local model cache" width="960">](transcriber/docs/screenshots/desktop.png)
+<a name="first-launch"></a>
+## Your first transcription
 
-*The desktop app on macOS with an empty model cache. No recording is loaded.*
+1. Choose or drop an MP3/MP4 recording.
+2. Choose **Transcription quality** and **Language**. **Standard** and **Auto-detect** are the defaults.
+   Both presets support [14 languages and Auto-detect](transcriber/docs/user/transcription.md#language).
+3. If the selected model is missing, select **Download model**. Follow progress in the model
+   panel until verification finishes, or select **Cancel** to stop. Manage files in **Settings → Models**.
+4. Review the TXT destination. **Settings → Output** lets you choose a folder
+   or turn off automatic saving. Check who can access a shared or synced folder.
+5. Select **Start transcription**. **Stop** cancels the current operation.
+6. Find the TXT beside the recording by default. Existing names get numbered
+   copies. Use **Open TXT**, **Show in Finder** on macOS or **Show in Folder** on
+   Linux. If automatic saving is off or fails, use **Save TXT**.
 
-## Run from source
+To keep future results in the app, enable **Settings → Storage → Keep transcript
+history** before starting. Open [Transcripts](transcriber/docs/user/transcripts.md)
+to find, rename or export a saved result. History is off by default.
+
+<a name="models-and-hardware"></a>
+Compare [model sizes and memory use](transcriber/docs/user/models.md).
+The [user and developer guide](transcriber/docs/guide.md) covers appearance, storage and troubleshooting.
+
+<a name="documentation"></a>
+## Development
+
+[Desktop commands](transcriber/desktop/README.md) · [Architecture](transcriber/docs/development/architecture.md) · [Changelog](transcriber/docs/CHANGELOG.md)
+
+### Run from source
 
 Install Node.js 22.13+, 24 or 26+, Rust 1.92+ with rustfmt/Clippy, Python 3.12 or
 3.13 with venv support, and the platform's
@@ -67,38 +99,5 @@ This removes only generated Rust files in `src-tauri/target`. Python dependencie
 models, application data, test evidence and packaging candidates are preserved.
 The next native startup recompiles the removed files.
 
-## First launch
-
-1. Choose or drop an MP3/MP4 recording.
-2. Choose **Transcription quality** and **Language**. **Standard** and **Auto-detect** are the defaults.
-   Both presets support [14 languages and Auto-detect](transcriber/docs/transcription.md#language).
-3. If the selected model is missing, select **Download model**. Follow progress in the model
-   panel until it shows **Available locally**, or select **Cancel** to stop. **Open model folder** shows its cache directory.
-4. Review the TXT destination. **Settings → Output** lets you choose a folder
-   or turn off automatic saving. Check who can access a shared or synced folder.
-5. Select **Start transcription**. **Stop** cancels the current operation.
-6. Find the TXT beside the recording by default. Existing names get numbered
-   copies. Use **Open TXT**, **Show in Finder** on macOS or **Show in Folder** on
-   Linux. If automatic saving is off or fails, use **Save TXT**.
-
-To keep future results in the app, enable **Settings → Storage → Keep transcript
-history** before starting. Open [Transcripts](transcriber/docs/transcription.md#saved-transcripts)
-to find, rename or export a saved result. History is off by default.
-
-## Models and hardware
-
-On Linux and Apple silicon, **Standard** uses Cohere Transcribe 2 Nano
-(about 870 MiB of weights). **High Accuracy** uses Cohere Transcribe 2
-(about 4 GiB of weights, with about 13 GiB peak RAM in a Linux CPU test).
-The existing macOS cache is reused in place.
-
-## Documentation
-
-- [User and developer guide](transcriber/docs/guide.md)
-- [Saving and finding transcripts](transcriber/docs/transcription.md)
-- [Development commands](transcriber/desktop/README.md)
-- [Changelog](transcriber/docs/CHANGELOG.md)
-
-## License
-
+<a name="license"></a>
 [Apache License 2.0](LICENSE)
