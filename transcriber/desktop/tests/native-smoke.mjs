@@ -155,6 +155,23 @@ async function status(expected) {
   );
 }
 
+// Capture both real palettes through the same appearance menu used by people.
+async function captureThemes(screen) {
+  for (const theme of ['light', 'dark']) {
+    await evaluate(
+      `(() => {const menu=document.querySelector('#appearance');menu.value='${theme}';menu.dispatchEvent(new Event('change',{bubbles:true}));return true})()`,
+    );
+    await until(
+      () => evaluate(`getComputedStyle(document.documentElement).colorScheme === '${theme}'`),
+      theme,
+    );
+    await writeFile(
+      path.join(evidence, `${screen}-${theme}.png`),
+      Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
+    );
+  }
+}
+
 // Reaped children must no longer be visible to the operating system.
 function exited(pid) {
   try {
@@ -186,20 +203,14 @@ try {
         await evaluate('document.querySelector(".model-panel p")?.textContent'),
         'Missing or incomplete',
       );
-      await writeFile(
-        path.join(evidence, 'desktop.png'),
-        Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
-      );
+      await captureThemes('desktop');
       await click('Settings');
       await click('Output');
       await until(
         () => evaluate('!!document.querySelector("[role=switch]")'),
         'output preferences',
       );
-      await writeFile(
-        path.join(evidence, 'desktop-settings.png'),
-        Buffer.from(await request('GET', `/session/${session}/screenshot`), 'base64'),
-      );
+      await captureThemes('settings');
     } else {
       assert.match(
         await evaluate('document.querySelector("[role=alert]")?.textContent'),

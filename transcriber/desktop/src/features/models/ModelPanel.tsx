@@ -73,6 +73,7 @@ function DownloadBar({ transfer }: { transfer: Transfer }) {
 
 // Download is offered separately from transcription and disabled while any work runs.
 export default function ModelPanel({
+  compact = false,
   transfer,
   config,
   preset,
@@ -81,6 +82,7 @@ export default function ModelPanel({
   onCheck,
   onOpen,
 }: {
+  compact?: boolean;
   transfer: Transfer | null;
   config: Configuration | null;
   preset: Preset;
@@ -91,10 +93,21 @@ export default function ModelPanel({
 }) {
   const active = transfer?.preset === preset ? transfer : null;
   const available = config?.models[preset];
+  if (compact && !active && available)
+    return (
+      <p className="available offline">
+        <Icon name="check" />
+        Ready for offline transcription
+      </p>
+    );
   return (
     <section className="model-panel" aria-label="Model availability">
       <div className="model-info">
-        <span className="eyebrow">MODEL · {(config?.presets ?? presets)[preset].model}</span>
+        {compact ? (
+          <strong>{preset} model</strong>
+        ) : (
+          <span className="eyebrow">MODEL · {(config?.presets ?? presets)[preset].model}</span>
+        )}
         {active ? (
           <DownloadBar transfer={active} />
         ) : (
@@ -106,7 +119,10 @@ export default function ModelPanel({
               : 'Checking local models…'}
           </p>
         )}
-        {config && !active && (
+        {config && !active && !available && (
+          <small>An internet connection is required to download this model.</small>
+        )}
+        {!compact && config && !active && (
           <button className="text-button" title={config.cacheDir} onClick={onOpen}>
             Open model folder
           </button>

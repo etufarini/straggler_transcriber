@@ -489,24 +489,30 @@ export default function App() {
         />
       ) : (
         <>
-          <InputPanel
-            input={input}
-            preset={preset}
-            language={language}
-            disabled={busy || !desktop.nativeAvailable}
-            onChoose={() => void choose()}
-            onPreset={setPreset}
-            onLanguage={setLanguage}
-          />
-          <ModelPanel
-            transfer={transfer}
-            config={config}
-            preset={preset}
-            busy={busy}
-            onDownload={() => void run('download')}
-            onCheck={() => void retry()}
-            onOpen={() => void desktop.openModelFolder().catch(report)}
-          />
+          <div className={result || transcribing ? 'compact-options' : undefined}>
+            <InputPanel
+              input={input}
+              preset={preset}
+              language={language}
+              disabled={busy || !desktop.nativeAvailable}
+              onClear={() => select(null)}
+              onChoose={() => void choose()}
+              onPreset={setPreset}
+              onLanguage={setLanguage}
+            />
+          </div>
+          {!transcribing && (!result || !config?.models[preset] || download) && (
+            <ModelPanel
+              compact
+              transfer={transfer}
+              config={config}
+              preset={preset}
+              busy={busy}
+              onDownload={() => void run('download')}
+              onCheck={() => void retry()}
+              onOpen={() => void desktop.openModelFolder().catch(report)}
+            />
+          )}
           {input && (
             <div className="output line">
               <div>
@@ -537,10 +543,10 @@ export default function App() {
           </button>
         </section>
       )}
-      {!settings && !archiveOpen && (
+      {input && !settings && !archiveOpen && (
         <div className="actions primary-actions">
           <button
-            className="primary"
+            className={result ? 'text-button' : 'primary'}
             disabled={busy || !input || !config?.models[preset]}
             onClick={start}
           >
@@ -558,12 +564,23 @@ export default function App() {
       <section
         ref={progressRef}
         className={transcribing ? 'progress-area active' : 'progress-area'}
-        hidden={!!download || (archiveOpen && !settings)}
+        hidden={
+          status === 'Ready' ||
+          !!download ||
+          (archiveOpen && !settings) ||
+          (settings !== null &&
+            ![
+              'Operation cancelled',
+              'Operation failed',
+              'Model downloaded and ready',
+              'Model check failed',
+            ].includes(status))
+        }
         aria-label="Operation progress"
         aria-busy={busy}
       >
         <p role="status">{status}</p>
-        {busy && !download && (
+        {transcribing && (
           <progress aria-label="Transcription progress" max="100" value={percent ?? undefined} />
         )}
       </section>

@@ -14,6 +14,7 @@ export default function InputPanel({
   language,
   disabled,
   onChoose,
+  onClear,
   onPreset,
   onLanguage,
 }: {
@@ -21,32 +22,45 @@ export default function InputPanel({
   preset: Preset;
   language: Language;
   disabled: boolean;
+  onClear: () => void;
   onChoose: () => void;
   onPreset: (value: Preset) => void;
   onLanguage: (value: Language) => void;
 }) {
   return (
     <section aria-label="Transcription options">
-      <div className="drop-area">
-        <svg className="file-symbol" viewBox="0 0 40 40" aria-hidden="true">
-          <path d="M4 17v6m6-12v18m6-24v30m6-22v14m6-18v22m6-15v8" />
-        </svg>
-        <h2>{input ? input.split(/[\\/]/).at(-1) : 'Choose a recording'}</h2>
-        <p>
-          {input
-            ? 'Ready to transcribe on this computer.'
-            : 'Drop an MP3 or MP4 here, or choose a file.'}
-        </p>
-        {input && (
-          <p className="file-path" title={input}>
-            {input}
-          </p>
-        )}
-        <button disabled={disabled} onClick={onChoose}>
-          <Icon name="folder" />
-          {input ? 'Choose another file' : 'Choose MP3/MP4 file'}
-        </button>
-      </div>
+      {input ? (
+        <div className="recording line">
+          <Icon name="file" />
+          <div>
+            <h2>{input.split(/[\\/]/).at(-1)}</h2>
+            <p className="file-path">{input}</p>
+          </div>
+          <button disabled={disabled} aria-label="Choose another file" onClick={onChoose}>
+            Change
+          </button>
+          <button
+            disabled={disabled}
+            aria-label="Remove recording"
+            title="Remove recording"
+            onClick={onClear}
+          >
+            ×
+          </button>
+        </div>
+      ) : (
+        <div className="drop-area">
+          <svg className="file-symbol" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M4 17v6m6-12v18m6-24v30m6-22v14m6-18v22m6-15v8" />
+          </svg>
+          <h2>Choose a recording</h2>
+          <p>Drop an MP3 or MP4 file here</p>
+          <button className="primary" disabled={disabled} onClick={onChoose}>
+            <Icon name="folder" />
+            Choose file
+          </button>
+        </div>
+      )}
       <div className="options">
         <Select
           label="Transcription quality"
