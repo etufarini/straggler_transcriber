@@ -3,23 +3,24 @@
  * Share Straggler's visual language using local, static assets.
  */
 :root {
-  color-scheme: dark;
-  /* Use the desktop palette from ../desktop/src/style.css. */
-  --sky: #141d3d;
-  --deep: #080d26;
-  --surface: #10182f;
-  --raised: #1a2450;
-  --action-surface: #24315f;
-  --text: #f3f6ff;
-  --muted: #b3c0e6;
-  --accent: #9cbcff;
-  --focus: #7196ff;
-  --outline: #3a4c8a;
-  --line: #2e3d72;
-  /* The three tones of the brand mark. */
-  --mark-pale: #b3c0e6;
-  --mark-cyan: #5fd6ff;
-  --mark-blue: #2f63f2;
+  color-scheme: light dark;
+  --background: light-dark(#f3f6fb, #101b2b);
+  --deep: light-dark(#e6edf8, #101b2b);
+  --surface: light-dark(#e6edf8, #17283e);
+  --raised: light-dark(#fff, #1a2b41);
+  --action-surface: light-dark(#dce7fa, #233e62);
+  --text: light-dark(#243044, #e6ecf5);
+  --muted: light-dark(#4c5b70, #b6c2d3);
+  --accent: light-dark(#2855a5, #93bcff);
+  --focus: var(--accent);
+  --outline: light-dark(#6e8098, #708bac);
+  --line: color-mix(in srgb, var(--outline) 45%, var(--raised));
+  --mark-pale: var(--muted);
+  --mark-cyan: light-dark(#006889, #64d5e8);
+  --mark-blue: var(--accent);
+  --primary-hover: light-dark(#204689, #b1cfff);
+  --on-primary: light-dark(#fff, #101827);
+  --shadow: light-dark(#14203122, #0c131e);
   --side-padding: clamp(1.25rem, 4vw, 3rem);
   --section-padding: clamp(3rem, 7vw, 5.5rem);
   --space-small: 0.5rem;
@@ -49,10 +50,7 @@
 body {
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(60rem 36rem at 50% 30rem, #4f86ff3d, transparent 70%),
-    linear-gradient(180deg, var(--sky), transparent 70rem),
-    url("assets/starfield.svg") 0 0 / 45rem;
+  background: linear-gradient(var(--background), var(--deep) 70rem);
   color: var(--text);
 }
 
@@ -133,7 +131,7 @@ h3 {
 
 .site-header {
   border-block-end: 1px solid var(--line);
-  background: #10182fb8;
+  background: var(--raised);
   backdrop-filter: blur(8px);
 }
 
@@ -178,6 +176,10 @@ h3 {
 
 .header-links {
   gap: 0 0.375rem;
+}
+
+.guide-link {
+  margin-inline-end: var(--space-small);
 }
 
 .icon-link {
@@ -234,8 +236,8 @@ h3 {
   border: 1px solid var(--outline);
   border-radius: clamp(0.5rem, 1.2vw, 1rem);
   box-shadow:
-    0 -1.5rem 6rem #4f86ff38,
-    0 2rem 5rem #050a1fb3;
+    0 -1.5rem 6rem var(--shadow),
+    0 2rem 5rem var(--shadow);
 }
 
 .button {
@@ -257,17 +259,17 @@ h3 {
 }
 
 a.button-primary {
-  background: linear-gradient(180deg, #3568f5, #2b5de8);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-primary);
 }
 
 a.button-primary:hover {
-  background: linear-gradient(180deg, #4675f7, #3166f2);
+  background: var(--primary-hover);
 }
 
 a.button-secondary {
   border-color: var(--outline);
-  background: #10182fb8;
+  background: var(--raised);
   color: var(--text);
 }
 
@@ -334,6 +336,20 @@ a.button-secondary:hover {
   outline-offset: 4px;
 }
 
+.archive-actions details {
+  padding-block: var(--space-medium);
+  border-block-end: 1px solid var(--line);
+}
+.archive-actions summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.archive-actions p {
+  margin-block-start: var(--space-small);
+  color: var(--muted);
+}
+.archive,
 .name-origin {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -376,11 +392,12 @@ a.button-secondary:hover {
 
 .site-footer {
   border-block-start: 1px solid var(--line);
-  background: #080d26b8;
+  background: var(--surface);
 }
 
 @media (max-width: 52rem) {
   .features,
+  .archive,
   .name-origin {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -395,7 +412,7 @@ a.button-secondary:hover {
   }
 }
 
-@media (max-width: 36rem) {
+@media (max-width: 44rem) {
   .packages {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -423,5 +440,28 @@ a.button-secondary:hover {
   .header-inner {
     justify-content: center;
     gap: 0.5rem;
+  }
+}
+
+#appearance {
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  padding: 8px;
+  margin-inline-end: 8px;
+  min-height: 40px;
+}
+.header-links {
+  justify-content: center;
+}
+.app-window picture {
+  display: block;
+}
+@media (max-width: 40rem) {
+  .header-inner {
+    justify-content: center;
   }
 }

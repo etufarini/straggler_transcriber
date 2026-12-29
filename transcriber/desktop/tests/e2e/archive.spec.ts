@@ -18,7 +18,7 @@ test('archive survives reload, edits, search, export and confirmed deletion', as
   await page.goto('/?scenario=ready');
   await expect(page.getByRole('button', { name: 'Settings' })).toHaveCSS('width', '40px');
   await enable(page);
-  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Choose file').click();
   await page.getByText('Start transcription').click();
   await expect(page.getByText('Saved in Transcripts')).toBeVisible();
   await page.getByText('Transcripts', { exact: true }).click();
@@ -56,7 +56,7 @@ test('archive survives reload, edits, search, export and confirmed deletion', as
 test('worker exit timeout keeps the result for manual saving only', async ({ page }) => {
   await page.goto('/?scenario=exit-timeout');
   await enable(page);
-  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Choose file').click();
   await page.getByText('Start transcription').click();
   await expect(page.getByRole('alert')).toContainText('The engine took too long to close');
   await expect(page.getByLabel('Transcription preview')).toHaveValue('Recovered transcription.');
@@ -76,7 +76,7 @@ test('worker exit timeout keeps the result for manual saving only', async ({ pag
 test('TXT failure leaves a browsable transcript and the original preview', async ({ page }) => {
   await page.goto('/?scenario=save-error');
   await enable(page);
-  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Choose file').click();
   await page.getByText('Start transcription').click();
   await expect(page.getByText('Saved in Transcripts')).toBeVisible();
   await page.getByText('Transcripts', { exact: true }).click();
@@ -88,7 +88,7 @@ test('TXT failure leaves a browsable transcript and the original preview', async
 test('archive failure does not block automatic TXT saving', async ({ page }) => {
   await page.goto('/?scenario=archive-error');
   await enable(page);
-  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Choose file').click();
   await page.getByText('Start transcription').click();
   await expect(page.getByRole('alert')).toContainText('Archive unavailable');
   await expect(page.getByText('Saved automatically · example.txt')).toBeVisible();
@@ -102,7 +102,7 @@ test('deleting the only stored copy restores the unsaved preview guard', async (
   await page.getByText('Output', { exact: true }).click();
   await page.getByRole('switch').uncheck();
   await page.getByText('Apply changes').click();
-  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Choose file').click();
   await page.getByText('Start transcription').click();
   await expect(page.getByText('Saved in Transcripts')).toBeVisible();
   await page.getByText('Transcripts', { exact: true }).click();
@@ -120,7 +120,7 @@ test('archive follows Arabic text direction and segments unspaced Japanese words
 }) => {
   await page.goto('/?scenario=ready');
   await enable(page);
-  await page.getByText('Choose MP3/MP4 file').click();
+  await page.getByText('Choose file').click();
   await page.getByText('Start transcription').click();
   await expect(page.getByText('Saved in Transcripts')).toBeVisible();
   await page.evaluate(() => {
@@ -227,4 +227,27 @@ test('partial deletion preserves failed entries for retry', async ({ page }) => 
   await page.getByRole('button', { name: 'Delete transcript' }).click();
   await expect(page.getByRole('article')).toHaveCount(1);
   await expect(page.getByRole('article', { name: 'Interview' })).toBeVisible();
+});
+
+test('archive owns filters and preserves the workspace and selection', async ({ page }) => {
+  await page.goto('/?scenario=ready');
+  await enable(page);
+  await page.getByText('Choose file').click();
+  await page.getByText('Start transcription').click();
+  await expect(page.getByText('Saved in Transcripts')).toBeVisible();
+  const filters = page.getByRole('navigation', { name: 'Transcript filters' });
+  await expect(filters).toHaveCount(0);
+  await page.getByText('Transcripts', { exact: true }).click();
+  await filters.getByText('Recent').click();
+  await expect(filters.getByText('Recent')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.archive-open').click();
+  await expect(page.getByLabel('Saved transcript', { exact: true })).toHaveValue(/Second line/);
+  await page.getByText('← Transcripts', { exact: true }).click();
+  await expect(page.locator('.archive-open')).toBeFocused();
+  await expect(filters.getByText('Recent')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByLabel('Transcription preview')).toHaveValue(/Second line/);
+  await page.getByText('Transcripts', { exact: true }).click();
+  await page.getByText('New transcription').click();
+  await expect(page.getByText('Choose a recording')).toBeVisible();
 });

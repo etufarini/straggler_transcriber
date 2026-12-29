@@ -57,7 +57,7 @@ checks need no GPU, model weights or inference service. Real inference and hardw
 Write small, direct programs for human maintainers. Prefer explicit control flow, descriptive names, focused modules and locally
 understandable invariants. Avoid speculative abstractions, frameworks, dependencies and unrelated refactors. Before editing, identify
 constraints, invariants, the simplest change and its risk. Make ownership and failure paths explicit. Keep JSX multiline and
-operations named.
+operations named. Extract shared code when it removes concrete duplication or clarifies ownership. Avoid arbitrary size targets.
 
 Every named function/method needs a purpose/behavior comment immediately above it. Begin each source file with one multiline comment
 containing its name and purpose. Use consecutive comment lines for shell/TOML. JSON and generated lockfiles cannot contain comments.
@@ -78,15 +78,13 @@ over pipes. Worker stdout is protocol only; stderr is diagnostics. Start program
 commands. Resolve packaged resources independently of the working directory. Introduce platform modules only for actual platform
 differences.
 
-### Configuration and compatibility
-
 Preserve preset/model/decoding mappings. Share owning definitions with frontend fixtures rather than copying rules. Validate at
 native and engine boundaries. Snapshot options at start. Keep CPU operation independent of GPU drivers. Use platform-appropriate
 storage and reuse the existing macOS model cache without copying/merging it. Resolve required files before declaring a model
 available. Transcription is local-files-only; downloading is a separate explicit action. Keep original data on failures and write TXT
 exports atomically.
 
-## Desktop behavior and data
+### Desktop behavior and data
 
 Enforce one download/transcription operation at a time in Rust. Identify each operation and reject stale events. Retain child
 ownership through cancellation until exit and reaping. Clean up only owned children. Ask before discarding an unsaved result or
@@ -101,9 +99,11 @@ Automatic TXT saving defaults to the recording directory. Show the proposed dest
 afterwards. Keep both files on collision unless replacement was confirmed. Retain the preview on errors. Keep preferences separate
 from recordings and transcript content.
 
-## Design system and accessibility
+### Design system and accessibility
 
-Use Straggler's dark palette, a 32 px desktop brand mark, 20 px title, 13 px labels, 8 px control radii, 14 px chevrons and 16–20 px
+Match Straggler’s Light, Dark and System modes in desktop and Pages. Test both palettes and system changes. Keep history
+navigation in Transcripts and show connection requirements only for downloads. Use teal settings, a 32 px desktop brand mark,
+20 px title, 13 px labels, 8 px control radii, 14 px chevrons and 16–20 px
 action icons. Reuse local Select and Icon components. Preserve keyboard selection, visible focus, accessible labels, reduced motion
 and legibility at minimum window size.
 
@@ -151,6 +151,9 @@ or inference/model services. Support macOS Bash 3.2 and report skips. Test proto
 at the cheapest effective level; browser tests cover renderer flows, native tests actual WebView/IPC/processes. Cover cancellation,
 crashes, incomplete models, paths with spaces and failed writes. Mocks do not establish inference quality or OS permissions.
 
+Check documentation accuracy and links. Explain any coverage gap
+before expanding required CI and obtain approval for changes to its scope or cost.
+
 Keep one required workflow with three jobs: Linux frontend/browser, native Linux and native macOS. Keep native smoke paths short.
 Packaging is separate and must be checked when its boundaries change. Retain failure evidence. Prefer readiness conditions to fixed
 sleeps/retries. Run format/lint/types, rustfmt/Clippy with denied warnings and affected suites first. Never weaken assertions or
@@ -164,15 +167,15 @@ approvals. Review affected boundaries and block material regressions or increase
 run history, document failures and fixes in the PR and verify workflow changes on main. Never use GitHub Actions for private
 repositories.
 
-## Documentation and website
+## Documentation and releases
 
 Follow Straggler's README structure: introduction and human-maintainer principle, availability/requirements, run from source, first
-launch, and a link to the guide. Use transcriber/docs/guide.md as the index to focused task and reference pages. Keep the static
+launch, and a link to the guide. Use transcriber/docs/guide.md as the index to user/, reference/ and development/ pages. Keep the static
 Pages source under transcriber/site/ with relative local assets. Check source links against main and obtain approval before deploying
 gh-pages. The desktop README documents commands and test contracts. Use real screenshots without fabricated readiness/transcriptions
 or private paths. Keep the existing product identity.
 
-## Packaging and releases
+### Packaging and releases
 
 Align version metadata and lockfiles. Verify packages for each target, the complete inventory and SHA256SUMS before release. Update
 the changelog. Use annotated straggler-transcriber-vX.Y.Z tags for approved Tauri releases. Update public download links only after
@@ -184,7 +187,7 @@ compatibility, checks and residual risks at handoff.
 ## Repository references
 
 Use README.md for first launch, transcriber/desktop/README.md for commands, transcriber/docs/guide.md for tasks and
-transcriber/docs/packaging-and-releases.md for the release checklist. The sibling project is https://github.com/etufarini/straggler.
+transcriber/docs/development/releases.md for the release checklist. The sibling project is https://github.com/etufarini/straggler.
 
 ## Approval
 

@@ -190,12 +190,10 @@ export default function Settings({
               Save future transcripts and recording names on this device. Turning this off keeps
               existing entries. Manage them in Transcripts.
             </p>
-            <h3>Model cache</h3>
-            <p>{config?.cacheDir ?? 'Unavailable'}</p>
-            <button disabled={!config} onClick={() => void desktop.openModelFolder().catch(report)}>
-              <Icon name="folder" />
-              Open model folder
-            </button>
+            <p>
+              History files include text and filenames. Anyone with access to your account or
+              backups may be able to read them.
+            </p>
             <p>Use Output to choose where to save TXT files.</p>
           </>
         )}
@@ -203,6 +201,9 @@ export default function Settings({
           <>
             <h3>Straggler Transcriber {version}</h3>
             <p>Local MP3 and MP4 transcription with Cohere Transcribe 2.</p>
+            <p>
+              Recordings stay on this device. Only explicit model downloads require a connection.
+            </p>
             <p>Apache License 2.0</p>
             <div className="actions">
               <button onClick={() => void desktop.projectPage(false).catch(report)}>GitHub</button>

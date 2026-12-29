@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Desktop and Pages follow System, Light or Dark. Transcripts groups search,
+  favorites and recent results. The recording view shows download guidance
+  only when a model is missing. History remains off by default.
 - Transcription can continue past isolated damaged audio packets. The result
   shows how much audio was replaced with silence. The recording stays intact.
 
@@ -12,7 +15,7 @@
 The replacement DMG seals the app resources and signs the embedded Python
 runtime and native libraries ad hoc. The tag and both Ubuntu packages are
 unchanged. If you have the original image, download the DMG again and
-[verify the new copy](packaging-and-releases.md#verify-the-macos-download).
+[verify the new copy](development/releases.md#verify-the-macos-download).
 The app still lacks Developer ID signing and Apple notarization.
 
 | DMG | SHA-256 |

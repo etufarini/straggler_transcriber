@@ -11,7 +11,11 @@ test('the static landing page works offline at phone and desktop widths', async 
   await page.goto(pathToFileURL(resolve('../site/index.html')).href);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Local transcription.');
   await expect(page.getByText('Delete several at once')).toBeVisible();
-  await page.getByText('All 14 languages').click();
+  await page.getByText('Delete several at once').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(/Your recordings and exported TXT files/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Straggler', exact: true })).toHaveCount(2);
+  await page.getByText('All 14 languages', { exact: true }).click();
   for (const [code, name] of Object.entries(languages)) {
     if (code !== 'auto') await expect(page.locator('.language-list')).toContainText(name);
   }
@@ -34,4 +38,30 @@ test('the static landing page works offline at phone and desktop widths', async 
   await page.getByRole('link', { name: 'Run from source' }).click();
   await expect(page.locator('#requirements')).toBeInViewport();
   await expect(page.locator('a[href*="releases/latest"]')).toHaveCount(0);
+});
+
+test('appearance follows the selected theme and falls back to system without scripts', async ({
+  page,
+  browser,
+}) => {
+  const url = pathToFileURL(resolve('../site/index.html')).href;
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(url);
+  const menu = page.getByLabel('Appearance');
+  const image = page.locator('.app-window img');
+  for (const mode of ['light', 'dark', 'system']) {
+    await menu.selectOption(mode);
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+      .toContain(mode === 'light' ? 'desktop-light.png' : 'desktop-dark.png');
+  }
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+    .toContain('desktop-light.png');
+  const offline = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'dark' });
+  await offline.goto(url);
+  await expect(offline.getByLabel('Appearance')).toBeHidden();
+  await expect(offline.getByRole('link', { name: 'Download 1.0.0' })).toBeVisible();
+  await offline.close();
 });

@@ -4,6 +4,7 @@
  * immediate duplicate actions before React rerenders. Native Rust enforces it too.
  */
 import { useEffect, useRef, useState } from 'react';
+import AppearanceSelect from '../components/AppearanceSelect';
 import brandMark from '../assets/brand-mark.svg';
 import * as desktop from '../services/desktop';
 import { progressLabel, supportedInput } from '../domain/transcription';
@@ -16,7 +17,13 @@ import Confirmation from '../components/Confirmation';
 import Settings, { type Page } from '../features/settings/Settings';
 import ResultPanel, { type Transcript } from '../features/transcription/ResultPanel';
 import Icon from '../components/Icon';
-import { defaults, destination, readPreferences, type Preferences } from '../domain/output';
+import {
+  defaults,
+  languages,
+  destination,
+  readPreferences,
+  type Preferences,
+} from '../domain/output';
 
 interface Decision {
   title: string;
@@ -35,6 +42,7 @@ export default function App() {
   const [documents, setDocuments] = useState('');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [settings, setSettings] = useState<Page | null>(null);
+  const [showOptions, setShowOptions] = useState(false);
   const [result, setResult] = useState<Transcript | null>(null);
   const [download, setDownload] = useState<(DownloadProgress & { preset: Preset }) | null>(null);
   const [running, setRunning] = useState(false);
@@ -144,13 +152,14 @@ export default function App() {
 
   // Selecting a new file preserves an unsaved result unless the user discards it.
   function select(path: string | null) {
-    if (active.current || decision || settings || archiveOpen) return;
+    if (active.current || decision || settings || (archiveOpen && path !== null)) return;
     if (path && !supportedInput(path)) {
       setError('Choose an MP3 or MP4 file.');
       return;
     }
     // Apply selection only after the replacement decision has been resolved.
     function apply() {
+      setArchiveOpen(false);
       setInput(path);
       setResult(null);
       setTime(new Date());
@@ -215,7 +224,9 @@ export default function App() {
         if (action === 'transcribe') {
           if (!result.text) throw new Error('The engine returned no transcription.');
           setRunning(false);
+          setShowOptions(false);
           const completed: Transcript = {
+            summary: [input!.split('/').at(-1), model, languages[language]].join(' · '),
             text: result.text,
             replacedAudioMs: result.replacedAudioMs,
             target: destination(input!, preferences, language, documents, started),
@@ -413,6 +424,7 @@ export default function App() {
     }
   }
 
+  const optionsVisible = !result || showOptions;
   const transfer = download ? { ...download, stopping, onCancel: () => void stop() } : null;
   return (
     <main className="app-shell">
@@ -420,29 +432,31 @@ export default function App() {
         <img className="brand-icon" src={brandMark} alt="" />
         <div>
           <h1>Straggler Transcriber</h1>
-          <p>Transcribe on your computer. Your recordings stay here.</p>
         </div>
-        {!settings && (
-          <div className="header-actions">
-            <button
-              disabled={busy || !desktop.nativeAvailable}
-              onClick={() => setArchiveOpen(!archiveOpen)}
-            >
-              <Icon name={archiveOpen ? 'back' : 'transcripts'} />
-              {archiveOpen ? 'Back' : 'Transcripts'}
-            </button>
-            <button
-              className="settings-button"
-              title="Settings"
-              aria-label="Settings"
-              disabled={busy || !desktop.nativeAvailable}
-              onClick={() => setSettings('Transcription')}
-            >
-              <Icon name="settings" />
-              <span>Settings</span>
-            </button>
-          </div>
-        )}
+        <div className="header-actions">
+          <AppearanceSelect />
+          {!settings && (
+            <>
+              <button
+                disabled={busy || !desktop.nativeAvailable}
+                onClick={() => setArchiveOpen(!archiveOpen)}
+              >
+                <Icon name={archiveOpen ? 'back' : 'transcripts'} />
+                {archiveOpen ? 'Back' : 'Transcripts'}
+              </button>
+              <button
+                className="settings-button"
+                title="Settings"
+                aria-label="Settings"
+                disabled={busy || !desktop.nativeAvailable}
+                onClick={() => setSettings('Transcription')}
+              >
+                <Icon name="settings" />
+                <span>Settings</span>
+              </button>
+            </>
+          )}
+        </div>
       </header>
       {desktop.simulated && (
         <aside className="notice">
@@ -463,13 +477,16 @@ export default function App() {
           busy={busy}
           config={config}
           onApply={(next) => configure(next, true)}
-          onBack={() => setSettings(null)}
+          onBack={() => {
+            setSettings(null);
+          }}
           onCheck={() => void retry()}
           onDownload={(model) => void run('download', model)}
           report={report}
         />
       ) : archiveOpen ? (
         <Archive
+          onNew={() => select(null)}
           enabled={preferences.history}
           busy={busy}
           run={archiveAction}
@@ -482,38 +499,66 @@ export default function App() {
         />
       ) : (
         <>
-          <InputPanel
-            input={input}
-            preset={preset}
-            language={language}
-            disabled={busy || !desktop.nativeAvailable}
-            onChoose={() => void choose()}
-            onPreset={setPreset}
-            onLanguage={setLanguage}
-          />
-          <ModelPanel
-            transfer={transfer}
-            config={config}
-            preset={preset}
-            busy={busy}
-            onDownload={() => void run('download')}
-            onCheck={() => void retry()}
-            onOpen={() => void desktop.openModelFolder().catch(report)}
-          />
-          {input && (
-            <div className="output line">
-              <div>
-                <strong>
-                  {preferences.automatic ? 'Save automatically' : 'Save manually'} · TXT
-                  {preferences.history && ' · Keep in Transcripts'}
-                </strong>
-                <p className="file-path">{target}</p>
-              </div>
-              <button className="text-button" disabled={busy} onClick={() => setSettings('Output')}>
-                Change…
-              </button>
-            </div>
+          {result && !transcribing && (
+            <button
+              className="text-button"
+              disabled={busy}
+              aria-expanded={showOptions}
+              onClick={() => setShowOptions(!showOptions)}
+            >
+              <Icon name="settings" />
+              Recording options
+            </button>
           )}
+          {transcribing && (
+            <h2>
+              {input?.split('/').at(-1)} · {preset} · {languages[language]}
+            </h2>
+          )}
+          <div hidden={!optionsVisible || transcribing}>
+            <div className={result ? 'compact-options' : undefined}>
+              <InputPanel
+                input={input}
+                preset={preset}
+                language={language}
+                disabled={busy || !desktop.nativeAvailable}
+                onClear={() => select(null)}
+                onChoose={() => void choose()}
+                onPreset={setPreset}
+                onLanguage={setLanguage}
+              />
+            </div>
+            {(!result || !config?.models[preset] || download) && (
+              <ModelPanel
+                compact
+                transfer={transfer}
+                config={config}
+                preset={preset}
+                busy={busy}
+                onDownload={() => void run('download')}
+                onCheck={() => void retry()}
+                onOpen={() => void desktop.openModelFolder().catch(report)}
+              />
+            )}
+            {input && (
+              <div className="output line">
+                <div>
+                  <strong>
+                    {preferences.automatic ? 'Save automatically' : 'Save manually'} · TXT
+                    {preferences.history && ' · Keep in Transcripts'}
+                  </strong>
+                  <p className="file-path">{target}</p>
+                </div>
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => setSettings('Output')}
+                >
+                  Change…
+                </button>
+              </div>
+            )}
+          </div>
         </>
       )}
       {error && (!archiveOpen || settings) && (
@@ -530,16 +575,38 @@ export default function App() {
           </button>
         </section>
       )}
-      {!settings && !archiveOpen && (
+      {input && !settings && !archiveOpen && optionsVisible && !transcribing && (
         <div className="actions primary-actions">
           <button
-            className="primary"
+            className={result ? 'text-button' : 'primary'}
             disabled={busy || !input || !config?.models[preset]}
             onClick={start}
           >
             <Icon name="play" />
             Start transcription
           </button>
+        </div>
+      )}
+      <section
+        ref={progressRef}
+        className={transcribing ? 'progress-area active' : 'progress-area'}
+        hidden={
+          status === 'Ready' ||
+          !!download ||
+          (archiveOpen && !settings) ||
+          (settings !== null &&
+            ![
+              'Operation cancelled',
+              'Operation failed',
+              'Model downloaded and ready',
+              'Model check failed',
+            ].includes(status))
+        }
+        aria-label="Operation progress"
+        aria-busy={busy}
+      >
+        <div className="line">
+          <p role="status">{status}</p>
           {transcribing && (
             <button className="danger" disabled={stopping} onClick={() => void stop()}>
               <Icon name="stop" />
@@ -547,20 +614,11 @@ export default function App() {
             </button>
           )}
         </div>
-      )}
-      <section
-        ref={progressRef}
-        className={transcribing ? 'progress-area active' : 'progress-area'}
-        hidden={!!download || (archiveOpen && !settings)}
-        aria-label="Operation progress"
-        aria-busy={busy}
-      >
-        <p role="status">{status}</p>
-        {busy && !download && (
+        {transcribing && (
           <progress aria-label="Transcription progress" max="100" value={percent ?? undefined} />
         )}
       </section>
-      {!settings && !archiveOpen && result && (
+      {!settings && !archiveOpen && !transcribing && result && (
         <div ref={resultRef}>
           <ResultPanel
             key={time.getTime()}
@@ -572,7 +630,6 @@ export default function App() {
           />
         </div>
       )}
-      <footer>Local transcription · Model downloads require an internet connection.</footer>
       {decision && (
         <Confirmation
           title={decision.title}

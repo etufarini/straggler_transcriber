@@ -43,12 +43,14 @@ function wordCount({ recording }: Entry) {
 
 // Keep filters in memory when returning from the selected transcript.
 export default function Archive({
+  onNew,
   enabled,
   busy,
   run,
   onStorage,
   onDelete,
 }: {
+  onNew: () => void;
   enabled: boolean;
   busy: boolean;
   run: (action: () => Promise<void>) => Promise<void>;
@@ -58,10 +60,11 @@ export default function Archive({
   const heading = useRef<HTMLHeadingElement>(null);
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState<keyof typeof orders>('newest');
-  const [favorites, setFavorites] = useState(false);
+  const [filter, setFilter] = useState('All');
   const [listing, setListing] = useState<Listing>();
   const [revision, setRevision] = useState(0);
   const [detail, setDetail] = useState<Entry>();
+  const returnTo = useRef<string | null>(null);
   const count = useMemo(() => (detail ? wordCount(detail) : null), [detail]);
   const [editing, setEditing] = useState<Entry>();
   const [more, setMore] = useState<string>();
@@ -71,8 +74,10 @@ export default function Archive({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   useEffect(() => {
-    heading.current?.focus();
-  }, [detail?.id]);
+    const previous = !detail && returnTo.current ? document.getElementById(returnTo.current) : null;
+    (previous ?? heading.current)?.focus();
+    if (!detail) returnTo.current = null;
+  }, [detail]);
 
   useEffect(() => {
     let stale = false;
@@ -227,7 +232,13 @@ export default function Archive({
     );
   }
 
-  const items = (listing?.items ?? []).filter((item) => !favorites || item.metadata.favorite);
+  const items = (listing?.items ?? []).filter(
+    (item) => filter !== 'Favorites' || item.metadata.favorite,
+  );
+  if (filter === 'Recent') {
+    items.sort((a, b) => b.createdAt - a.createdAt);
+    items.splice(6);
+  }
   const checked = items.filter((item) => selected.has(item.id));
   const allChecked = checked.length === items.length;
   items.sort((a, b) =>
@@ -305,117 +316,150 @@ export default function Archive({
             <h2 ref={heading} tabIndex={-1}>
               Transcripts
             </h2>
-            <span>{listing && `${items.length} ${items.length === 1 ? 'item' : 'items'}`}</span>
-          </div>
-          {!enabled && (
-            <p className="notice">
-              History is off. Existing transcripts remain available.{' '}
-              <button className="text-button" disabled={busy} onClick={onStorage}>
-                Open storage settings
-              </button>
-            </p>
-          )}
-          <div className="archive-filters">
-            <input
-              type="search"
-              aria-label="Search transcripts"
-              placeholder="Search transcripts…"
-              value={query}
-              disabled={busy}
-              onChange={(e) => {
-                setSelected(new Set());
-                setListing(undefined);
-                setQuery(e.target.value);
-              }}
-            />
-            <button
-              disabled={busy}
-              aria-pressed={favorites}
-              onClick={() => {
-                setSelected(new Set());
-                setFavorites(!favorites);
-              }}
-            >
-              <Icon name="star" />
-              Favorites
+            <button disabled={busy} onClick={onNew}>
+              <Icon name="plus" />
+              New transcription
             </button>
-            <Select label="Sort by" value={order} options={orders} onChange={setOrder} />
           </div>
-          {items.length > 0 && (
-            <div className="archive-selection">
-              <label>
-                <input
-                  type="checkbox"
-                  disabled={busy}
-                  checked={allChecked}
-                  ref={(node) => {
-                    if (node) node.indeterminate = checked.length > 0 && !allChecked;
-                  }}
-                  onChange={() =>
-                    setSelected(new Set(allChecked ? [] : items.map((item) => item.id)))
-                  }
-                />
-                Select all{query || favorites ? ' results' : ''}
-              </label>
-              <span role="status">{checked.length} selected</span>
-              {checked.length > 0 && (
-                <>
-                  <button
-                    disabled={busy}
-                    className="text-button"
-                    onClick={() => setSelected(new Set())}
-                  >
-                    Clear selection
-                  </button>
-                  <button disabled={busy} className="danger" onClick={() => setDeleting(checked)}>
-                    Delete selected
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-          {!!listing?.skipped && (
-            <p role="alert">{listing.skipped} unreadable entries skipped. Their files were kept.</p>
-          )}
-          {listing && !items.length && (
-            <p className="sheet">
-              {query || favorites ? 'No matching transcripts.' : 'No saved transcripts yet.'}
-            </p>
-          )}
-          {items.map((item) => (
-            <article key={item.id} className="archive-card" aria-label={item.metadata.title}>
-              <div className="line">
-                <input
-                  type="checkbox"
-                  disabled={busy}
-                  aria-label={'Select ' + item.metadata.title}
-                  checked={selected.has(item.id)}
-                  onChange={(event) => {
-                    const next = new Set(selected);
-                    if (event.target.checked) next.add(item.id);
-                    else next.delete(item.id);
-                    setSelected(next);
-                  }}
-                />
+          <div className="archive-layout">
+            <nav aria-label="Transcript filters">
+              {(['All', 'Favorites', 'Recent'] as const).map((name) => (
                 <button
-                  className="archive-open"
+                  key={name}
                   disabled={busy}
-                  onClick={() => perform(async () => setDetail(await full(item)))}
+                  aria-pressed={filter === name}
+                  onClick={() => {
+                    setSelected(new Set());
+                    setMore(undefined);
+                    setFilter(filter === name ? 'All' : name);
+                  }}
                 >
-                  <strong dir="auto">{item.metadata.title}</strong>
-                  <span>{summary(item)}</span>
-                  <span dir="auto" className="excerpt">
-                    {item.metadata.description || item.recording.text}
-                  </span>
-                  {!!item.metadata.tags.length && (
-                    <span className="archive-tags">{item.metadata.tags.join(' · ')}</span>
-                  )}
+                  <Icon
+                    name={name === 'All' ? 'transcripts' : name === 'Favorites' ? 'star' : 'recent'}
+                  />
+                  {name}
                 </button>
-                {actions(item)}
+              ))}
+            </nav>
+            <div>
+              <div className="archive-count">
+                <span>{listing && `${items.length} ${items.length === 1 ? 'item' : 'items'}`}</span>
               </div>
-              {secondary(item)}
-            </article>
-          ))}
+              {!enabled && (
+                <p className="notice">
+                  History is off. Existing transcripts remain available.{' '}
+                  <button className="text-button" disabled={busy} onClick={onStorage}>
+                    Open storage settings
+                  </button>
+                </p>
+              )}
+              <div className="archive-filters">
+                <input
+                  type="search"
+                  aria-label="Search transcripts"
+                  placeholder="Search transcripts…"
+                  value={query}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setSelected(new Set());
+                    setListing(undefined);
+                    setQuery(e.target.value);
+                  }}
+                />
+                <Select label="Sort by" value={order} options={orders} onChange={setOrder} />
+              </div>
+              {items.length > 0 && (
+                <div className="archive-selection">
+                  <label>
+                    <input
+                      type="checkbox"
+                      disabled={busy}
+                      checked={allChecked}
+                      ref={(node) => {
+                        if (node) node.indeterminate = checked.length > 0 && !allChecked;
+                      }}
+                      onChange={() =>
+                        setSelected(new Set(allChecked ? [] : items.map((item) => item.id)))
+                      }
+                    />
+                    Select all{query || filter !== 'All' ? ' results' : ''}
+                  </label>
+                  <span role="status">{checked.length} selected</span>
+                  {checked.length > 0 && (
+                    <>
+                      <button
+                        disabled={busy}
+                        className="text-button"
+                        onClick={() => setSelected(new Set())}
+                      >
+                        Clear selection
+                      </button>
+                      <button
+                        disabled={busy}
+                        className="danger"
+                        onClick={() => setDeleting(checked)}
+                      >
+                        Delete selected
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+              {!!listing?.skipped && (
+                <p role="alert">
+                  {listing.skipped} unreadable entries skipped. Their files were kept.
+                </p>
+              )}
+              {listing && !items.length && (
+                <p className="sheet">
+                  {query || filter !== 'All'
+                    ? 'No matching transcripts.'
+                    : 'No saved transcripts yet.'}
+                </p>
+              )}
+              {items.map((item) => (
+                <article key={item.id} className="archive-card" aria-label={item.metadata.title}>
+                  <div className="line">
+                    <input
+                      type="checkbox"
+                      disabled={busy}
+                      aria-label={'Select ' + item.metadata.title}
+                      checked={selected.has(item.id)}
+                      onChange={(event) => {
+                        const next = new Set(selected);
+                        if (event.target.checked) next.add(item.id);
+                        else next.delete(item.id);
+                        setSelected(next);
+                      }}
+                    />
+                    <button
+                      id={'record-' + item.id}
+                      className="archive-open"
+                      disabled={busy}
+                      onClick={() =>
+                        perform(async () => {
+                          const entry = await full(item);
+                          returnTo.current = 'record-' + item.id;
+                          setDetail(entry);
+                        })
+                      }
+                    >
+                      <strong dir="auto">{item.metadata.title}</strong>
+                      <span>{summary(item)}</span>
+                      <span dir="auto" className="excerpt">
+                        {item.metadata.description || item.recording.text}
+                      </span>
+                      {!!item.metadata.tags.length && (
+                        <span className="archive-tags">{item.metadata.tags.join(' · ')}</span>
+                      )}
+                    </button>
+                    {actions(item)}
+                  </div>
+                  {secondary(item)}
+                </article>
+              ))}
+            </div>
+          </div>
         </>
       )}
       {editing && (
