@@ -443,17 +443,64 @@ a.button-secondary:hover {
   }
 }
 
-#appearance {
-  font: inherit;
-  font-size: 0.9375rem;
-  color: var(--text);
-  background: var(--raised);
-  border: 1px solid var(--outline);
-  border-radius: 8px;
-  padding: 8px;
+#appearance:not([hidden]) {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
   margin-inline-end: 8px;
-  min-height: 40px;
+  background: var(--background);
+  border-radius: 11px;
 }
+
+#appearance label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+#appearance input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#appearance svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#appearance label:hover {
+  color: var(--accent);
+}
+
+#appearance label:has(:checked) {
+  color: var(--accent);
+  background: var(--action-surface);
+}
+
+#appearance label:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+  #appearance label:has(:checked) {
+    border: 2px solid Highlight;
+  }
+}
+
 .header-links {
   justify-content: center;
 }

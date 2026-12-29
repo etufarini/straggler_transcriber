@@ -28,12 +28,12 @@
 
   applyAppearance();
   document.addEventListener("DOMContentLoaded", () => {
-    const menu = document.getElementById("appearance");
-    menu.value = mode;
-    menu.hidden = false;
+    const group = document.getElementById("appearance");
+    group.querySelector(`input[value="${mode}"]`).checked = true;
+    group.hidden = false;
     applyAppearance();
-    menu.addEventListener("change", () => {
-      mode = menu.value;
+    group.addEventListener("change", (event) => {
+      mode = event.target.value;
       applyAppearance();
       try {
         localStorage.setItem(key, mode);

@@ -26,16 +26,28 @@
           Straggler Transcriber
         </a>
         <nav class="link-row header-links" aria-label="Main navigation">
-          <select
-            hidden
-            id="appearance"
-            aria-label="Appearance"
-            title="Appearance"
-          >
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-            <option value="system" selected>System</option>
-          </select>
+          <div id="appearance" role="radiogroup" aria-label="Appearance" hidden>
+            <label title="Light">
+              <input type="radio" name="appearance" value="light" aria-label="Light" />
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
+              </svg>
+            </label>
+            <label title="Dark">
+              <input type="radio" name="appearance" value="dark" aria-label="Dark" />
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z" />
+              </svg>
+            </label>
+            <label title="System">
+              <input type="radio" name="appearance" value="system" aria-label="System" checked />
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="14" rx="2" />
+                <path d="M12 18v3m-4 0h8" />
+              </svg>
+            </label>
+          </div>
           <a
             class="guide-link"
             href="https://github.com/etufarini/straggler_transcriber/blob/main/transcriber/docs/guide.md"

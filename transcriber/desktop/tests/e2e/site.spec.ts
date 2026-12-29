@@ -47,10 +47,14 @@ test('appearance follows the selected theme and falls back to system without scr
   const url = pathToFileURL(resolve('../site/index.html')).href;
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(url);
-  const menu = page.getByLabel('Appearance');
+  const group = page.getByRole('radiogroup', { name: 'Appearance' });
+  const system = group.getByRole('radio', { name: 'System' });
+  await expect(system).toBeChecked();
   const image = page.locator('.app-window img');
   for (const mode of ['light', 'dark', 'system']) {
-    await menu.selectOption(mode);
+    const choice = group.getByRole('radio', { name: new RegExp(mode, 'i') });
+    await choice.click();
+    await expect(choice).toBeChecked();
     await expect
       .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
       .toContain(mode === 'light' ? 'desktop-light.png' : 'desktop-dark.png');
@@ -59,6 +63,17 @@ test('appearance follows the selected theme and falls back to system without scr
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
     .toContain('desktop-light.png');
+  await system.focus();
+  await page.keyboard.press('ArrowLeft');
+  const dark = group.getByRole('radio', { name: 'Dark' });
+  await expect(dark).toBeFocused();
+  await expect(dark).toBeChecked();
+  await expect(dark.locator('..')).toHaveCSS('outline-style', 'solid');
+  await page.reload();
+  await expect(dark).toBeChecked();
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+    .toContain('desktop-dark.png');
   const offline = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'dark' });
   await offline.goto(url);
   await expect(offline.getByLabel('Appearance')).toBeHidden();
