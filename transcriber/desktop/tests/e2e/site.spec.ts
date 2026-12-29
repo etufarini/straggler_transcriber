@@ -11,7 +11,11 @@ test('the static landing page works offline at phone and desktop widths', async 
   await page.goto(pathToFileURL(resolve('../site/index.html')).href);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Local transcription.');
   await expect(page.getByText('Delete several at once')).toBeVisible();
-  await page.getByText('All 14 languages').click();
+  await page.getByText('Delete several at once').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(/Your recordings and exported TXT files/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Straggler', exact: true })).toHaveCount(2);
+  await page.getByText('All 14 languages', { exact: true }).click();
   for (const [code, name] of Object.entries(languages)) {
     if (code !== 'auto') await expect(page.locator('.language-list')).toContainText(name);
   }

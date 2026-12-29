@@ -4,7 +4,7 @@
  */
 :root {
   color-scheme: dark;
-  /* Use the desktop palette from ../desktop/src/style.css. */
+  /* Keep the starfield and palette shared by the Straggler sites. */
   --sky: #141d3d;
   --deep: #080d26;
   --surface: #10182f;
@@ -180,6 +180,10 @@ h3 {
   gap: 0 0.375rem;
 }
 
+.guide-link {
+  margin-inline-end: var(--space-small);
+}
+
 .icon-link {
   min-width: 2.75rem;
   justify-content: center;
@@ -334,6 +338,20 @@ a.button-secondary:hover {
   outline-offset: 4px;
 }
 
+.archive-actions details {
+  padding-block: var(--space-medium);
+  border-block-end: 1px solid var(--line);
+}
+.archive-actions summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.archive-actions p {
+  margin-block-start: var(--space-small);
+  color: var(--muted);
+}
+.archive,
 .name-origin {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -381,6 +399,7 @@ a.button-secondary:hover {
 
 @media (max-width: 52rem) {
   .features,
+  .archive,
   .name-origin {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -395,7 +414,7 @@ a.button-secondary:hover {
   }
 }
 
-@media (max-width: 36rem) {
+@media (max-width: 44rem) {
   .packages {
     grid-template-columns: minmax(0, 1fr);
   }

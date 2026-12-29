@@ -25,6 +25,11 @@
         </a>
         <nav class="link-row header-links" aria-label="Main navigation">
           <a
+            class="guide-link"
+            href="https://github.com/etufarini/straggler_transcriber/blob/main/transcriber/docs/guide.md"
+            >Guide</a
+          >
+          <a
             href="https://github.com/etufarini/straggler_transcriber"
             aria-label="GitHub repository"
             >GitHub</a
@@ -83,7 +88,9 @@
             >Run from source</a
           >
         </div>
-        <p class="hero-note">Free and open source · TXT export</p>
+        <p class="hero-note">
+          Free and open source · TXT export
+        </p>
         <div class="app-window">
           <img
             src="assets/desktop.png"
@@ -92,6 +99,10 @@
             alt="Straggler Transcriber with Transcripts, Standard and Auto-detect selected and the model awaiting download."
           />
         </div>
+        <p class="hero-note">
+          First launch in the development version. The 1.0.0 release has an
+          earlier layout.
+        </p>
       </section>
       <section class="section site-width" aria-labelledby="features-title">
         <h2 id="features-title">From a recording to a text file.</h2>
@@ -106,9 +117,9 @@
           <div class="feature">
             <h3>Detect the language</h3>
             <p>
-              Auto-detect is on by default for new installations. You can also
-              choose a language for the entire recording with either quality
-              preset.
+              Let the app detect the language or choose one for the entire
+              recording. Both Standard and High Accuracy support all 14
+              languages.
             </p>
             <details class="language-list">
               <summary>All 14 languages</summary>
@@ -120,7 +131,7 @@
             </details>
           </div>
           <div class="feature">
-            <h3>Find your transcript</h3>
+            <h3>Save a TXT file</h3>
             <p>
               By default, the TXT appears beside your recording. Open it from
               the app, copy the text or save another copy.
@@ -128,36 +139,41 @@
           </div>
         </div>
       </section>
-      <section class="section site-width" aria-labelledby="archive-title">
-        <h2 id="archive-title">Find a transcript later.</h2>
-        <p class="section-intro">
-          History is off by default. Turn on
-          <strong>Keep transcript history</strong>
-          in Settings → Storage to save future transcripts on this device.
-        </p>
-        <div class="features">
-          <div class="feature">
-            <h3>Search and organize</h3>
+      <section
+        class="section site-width archive"
+        aria-labelledby="archive-title"
+      >
+        <div>
+          <h2 id="archive-title">Find a transcript later.</h2>
+          <p class="section-intro">
+            History is off by default. Turn on
+            <strong>Keep transcript history</strong>
+            in Settings → Storage to save future transcripts on this device.
+          </p>
+        </div>
+        <div class="archive-actions">
+          <details open>
+            <summary>Search and organize</summary>
             <p>
-              Open Transcripts to search the full text, rename an entry, add a
-              description or tags, and mark favorites.
+              Open Transcripts to search the full text, edit titles and tags or
+              mark favorites. The development version also puts search,
+              favorites and recent titles in a collapsible sidebar.
             </p>
-          </div>
-          <div class="feature">
-            <h3>Export another copy</h3>
+          </details>
+          <details>
+            <summary>Export another copy</summary>
             <p>
-              Copy the text or export a new TXT using the current title, even if
-              you’ve moved the original recording.
+              Copy the text or export a new TXT even if you’ve moved the
+              recording.
             </p>
-          </div>
-          <div class="feature">
-            <h3>Delete several at once</h3>
+          </details>
+          <details>
+            <summary>Delete several at once</summary>
             <p>
-              Check individual entries or select all matching results. Confirm
-              once to remove them from the archive. Recordings and exported TXT
-              files stay where they are.
+              Select individual entries or all matching results and confirm
+              once. Your recordings and exported TXT files stay where they are.
             </p>
-          </div>
+          </details>
         </div>
       </section>
       <section
@@ -169,7 +185,7 @@
           <h2 id="family-title">The Straggler family.</h2>
           <p class="section-intro">
             Transcriber shares its name with
-            <a href="https://github.com/etufarini/straggler">Straggler</a>, a
+            <a href="https://etufarini.github.io/straggler/">Straggler</a>, a
             desktop app for local AI chat. Both are named after
             <a
               href="https://science.nasa.gov/missions/hubble/hubble-sees-an-unexpected-population-of-young-looking-stars/"
@@ -183,15 +199,15 @@
         class="section site-width"
         aria-labelledby="download-title"
       >
-        <h2 id="download-title">Download 1.0.0</h2>
+        <h2 id="download-title">Download Straggler Transcriber</h2>
         <p class="section-intro">
-          The installers include Python and the media decoder. Choose and
+          Version 1.0.0 includes Python and the media decoder. Choose and
           download a model in the app on first use.
         </p>
         <div class="packages">
           <div class="package">
-            <h3>macOS 14 or later</h3>
-            <p>Apple silicon</p>
+            <h3>macOS · Apple silicon</h3>
+            <p>macOS 14 or later</p>
             <div class="link-row package-actions">
               <a
                 class="button button-primary"
@@ -205,8 +221,8 @@
             </p>
           </div>
           <div class="package">
-            <h3>Ubuntu 24.04 or later</h3>
-            <p>Choose your processor architecture.</p>
+            <h3>Ubuntu · x86-64 or ARM64</h3>
+            <p>Ubuntu 24.04 or later</p>
             <div class="link-row package-actions">
               <a
                 class="button button-primary"
@@ -270,6 +286,7 @@
           href="https://github.com/etufarini/straggler_transcriber/blob/main/LICENSE"
           >Apache 2.0 license</a
         >
+        <a href="https://etufarini.github.io/straggler/">Straggler</a>
         <a href="https://github.com/etufarini">@etufarini on GitHub</a>
       </nav>
     </footer>
