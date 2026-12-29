@@ -17,7 +17,7 @@
 .archive-editor textarea {
   font: inherit;
   color: inherit;
-  background: #0d1534;
+  background: var(--background);
   width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--border);
@@ -36,13 +36,13 @@
 .archive-card {
   margin: 12px 0;
   padding: 16px;
-  background: #101936eb;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
 }
 .archive-card:focus-within,
 .archive-card:hover {
-  border-color: #7196ff;
+  border-color: var(--accent);
 }
 .archive-card .line {
   align-items: flex-start;
@@ -73,7 +73,7 @@
   overflow: hidden;
 }
 .archive .archive-tags {
-  color: var(--cyan);
+  color: var(--accent);
 }
 .archive .archive-title,
 .archive .archive-title:hover {
@@ -85,7 +85,7 @@
 }
 .archive-title svg {
   flex: none;
-  color: var(--cyan);
+  color: var(--accent);
 }
 .archive-buttons {
   display: flex;
@@ -103,11 +103,11 @@
 }
 .archive summary {
   cursor: pointer;
-  color: #9cbcff;
+  color: var(--accent);
   margin: 12px 0;
 }
 .archive summary:focus-visible {
-  outline: 3px solid #9db4ff;
+  outline: 3px solid var(--accent);
 }
 .archive .result textarea {
   height: clamp(170px, 35vh, 450px);
@@ -126,7 +126,7 @@
   padding: 8px 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #18224a;
+  background: var(--surface);
   font-size: 13px;
 }
 .archive-selection label {
@@ -147,11 +147,11 @@
   height: 18px;
   flex: none;
   cursor: pointer;
-  accent-color: #3568f5;
+  accent-color: var(--accent);
 }
 .archive-card:has(input:checked) {
-  border-color: #7196ff;
-  background: #1c2750;
+  border-color: var(--accent);
+  background: var(--surface);
 }
 .archive-card {
   scroll-margin-top: 72px;
