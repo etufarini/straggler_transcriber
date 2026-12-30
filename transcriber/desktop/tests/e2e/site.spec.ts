@@ -28,7 +28,7 @@ test('the static landing page works offline at phone and desktop widths', async 
       ),
     ).toBe(true);
   }
-  await page.getByRole('link', { name: 'Download 1.0.0' }).click();
+  await page.getByRole('link', { name: 'Download 1.1.0' }).click();
   await expect(page.locator('#downloads')).toBeInViewport();
   const assets = page.locator('#downloads a[href*="/releases/download/"]');
   await expect(assets).toHaveCount(4);
@@ -77,6 +77,6 @@ test('appearance follows the selected theme and falls back to system without scr
   const offline = await browser.newPage({ javaScriptEnabled: false, colorScheme: 'dark' });
   await offline.goto(url);
   await expect(offline.getByLabel('Appearance')).toBeHidden();
-  await expect(offline.getByRole('link', { name: 'Download 1.0.0' })).toBeVisible();
+  await expect(offline.getByRole('link', { name: 'Download 1.1.0' })).toBeVisible();
   await offline.close();
 });
