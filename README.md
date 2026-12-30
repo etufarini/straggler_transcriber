@@ -19,20 +19,20 @@ of local AI desktop applications.
   <img src="transcriber/docs/screenshots/desktop-light.png" alt="First launch with an empty model cache" width="960">
 </picture>
 
-*Development version on macOS. Version 1.0.0 has an earlier layout.*
+*First launch on macOS with Straggler Transcriber 1.1.0.*
 
 <a name="availability-and-requirements"></a>
 ## Download
 
-### Download 1.0.0
+### Download 1.1.0
 
 | Platform | Installer |
 | --- | --- |
-| macOS 14+ · Apple silicon | [Download DMG](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/Straggler-Transcriber-1.0.0-macos-arm64.dmg) |
-| Ubuntu 24.04+ · x86-64 | [Download DEB](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/straggler-transcriber_1.0.0_amd64.deb) |
-| Ubuntu 24.04+ · ARM64 | [Download DEB](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/straggler-transcriber_1.0.0_arm64.deb) |
+| macOS 14+ · Apple silicon | [Download DMG](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.1.0/Straggler-Transcriber-1.1.0-macos-arm64.dmg) |
+| Ubuntu 24.04+ · x86-64 | [Download DEB](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.1.0/straggler-transcriber_1.1.0_amd64.deb) |
+| Ubuntu 24.04+ · ARM64 | [Download DEB](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.1.0/straggler-transcriber_1.1.0_arm64.deb) |
 
-[Release notes](https://github.com/etufarini/straggler_transcriber/releases/tag/straggler-transcriber-v1.0.0) · [SHA256 checksums](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.0.0/SHA256SUMS)
+[Release notes](https://github.com/etufarini/straggler_transcriber/releases/tag/straggler-transcriber-v1.1.0) · [SHA256 checksums](https://github.com/etufarini/straggler_transcriber/releases/download/straggler-transcriber-v1.1.0/SHA256SUMS)
 
 The macOS build has an ad hoc signature and is not notarized. macOS may block it.
 The installers include Python and the media decoder. Download a model separately
