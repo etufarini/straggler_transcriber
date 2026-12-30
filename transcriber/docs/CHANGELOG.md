@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Desktop and Pages follow System, Light or Dark. Transcripts groups search,
   favorites and recent results. The recording view shows download guidance
   only when a model is missing. History remains off by default.
 - Transcription can continue past isolated damaged audio packets. The result
   shows how much audio was replaced with silence. The recording stays intact.
+- If the worker takes too long to exit after returning a valid transcript,
+  the preview stays available for review and manual TXT export.
 
 ## 1.0.0
 
